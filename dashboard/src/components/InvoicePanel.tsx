@@ -65,7 +65,8 @@ export default function InvoicePanel({
   const serviceChargeRate = invoice?.order.service_charge_rate ?? 0;
   const serviceChargeAmount = invoice?.order.service_charge_amount ?? 0;
   const grandTotal = invoice ? invoice.order.grand_total : parseFloat(order.total);
-  const discountAmount = parseFloat(order.discount_amount ?? '0');
+  // The invoice also counts a direct card's discount that is taken off at payment.
+  const discountAmount = parseFloat((invoice ? invoice.order.discount_amount : order.discount_amount) ?? '0');
 
   return (
     <div className="flex flex-col h-full bg-white">

@@ -28,13 +28,18 @@ class DiscountApplicationController extends Controller
 
         $data = $request->validate(['code' => ['required', 'string', 'max:500']]);
 
-        $card = DiscountCard::findActiveByCode(app('tenant')->id, $data['code']);
+        $card = DiscountCard::findActiveForScan(app('tenant')->id, $data['code']);
         abort_if(! $card, 404, 'No active discount card found for that code.');
 
         $order->update(['discount_card_id' => $card->id]);
+        $order->setRelation('discountCard', $card);
         $this->audit->log('discount_card.attached', $order, ['discount_card_id' => $card->id]);
 
-        return response()->json(['order_id' => $order->id, 'discount_card' => $card]);
+        return response()->json([
+            'order_id' => $order->id,
+            'discount_card' => $card,
+            'pending_discount' => DiscountCard::pendingDirectDiscount($order),
+        ]);
     }
 
     public function detach(Order $order): JsonResponse

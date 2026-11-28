@@ -253,3 +253,39 @@ it('registers a direct-discount card', function () {
         'delivery_channel' => 'sms', 'discount_percentage' => 10,
     ])->assertCreated()->assertJsonPath('card_type', 'bonus');
 });
+
+it('finds a card on the table bill by the customer phone number, in any common format', function () {
+    \App\Models\Branch::where('tenant_id', $this->tenant->id)->update(['country' => 'DE']);
+    $this->card->update(['customer_phone' => '+4915112345678']);
+    Sanctum::actingAs($this->waiter, ['*']);
+    $order = $this->postJson("/api/tables/{$this->table->id}/open")->json('order');
+
+    foreach (['0151 1234 5678', '+49 151 12345678', '+4915112345678'] as $typed) {
+        $this->postJson("/api/orders/{$order['id']}/discount-card", ['code' => $typed])
+            ->assertOk()->assertJsonPath('discount_card.id', $this->card->id);
+    }
+    $this->postJson("/api/orders/{$order['id']}/discount-card", ['code' => '0151 0000 0000'])->assertNotFound();
+});
+
+it('shows a direct card discount on the bill before payment, and applies it only once', function () {
+    $this->tenant->update(['tax_rate' => 10]);
+    $this->card->update(['card_type' => DiscountCard::TYPE_DIRECT, 'discount_percentage' => 20]);
+    $order = openBillWithCard($this);
+
+    $this->getJson("/api/orders/{$order['id']}/invoice")
+        ->assertOk()
+        ->assertJsonPath('order.subtotal', '100.000')
+        ->assertJsonPath('order.discount_amount', '20.000')
+        ->assertJsonPath('order.total', '80.000')
+        ->assertJsonPath('order.tax_amount', 8)
+        ->assertJsonPath('order.grand_total', 88);
+    expect(Order::findOrFail($order['id'])->total)->toEqual('100.000'); // not applied yet
+
+    $this->postJson("/api/tables/{$this->table->id}/close", ['payment_method' => 'cash'])->assertOk();
+
+    $this->getJson("/api/orders/{$order['id']}/invoice")
+        ->assertOk()
+        ->assertJsonPath('order.discount_amount', '20.000')
+        ->assertJsonPath('order.total', '80.000')
+        ->assertJsonPath('order.grand_total', 88);
+});

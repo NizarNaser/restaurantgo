@@ -87,6 +87,8 @@ export function buildFullBillTicket(params: {
   hallName?: string | null;
   items: BillLine[];
   subtotal: string;
+  /** Discounts already taken off (or, for a direct card, to be taken off at payment). */
+  discountAmount?: number;
   taxRate: number;
   taxAmount: number;
   serviceChargeRate: number;
@@ -116,6 +118,10 @@ export function buildFullBillTicket(params: {
   }
 
   bytes.push(...divider(), ...line(`Subtotal: ${params.currency} ${params.subtotal}`));
+
+  if (params.discountAmount && params.discountAmount > 0) {
+    bytes.push(...line(`Discount: -${params.currency} ${params.discountAmount.toFixed(2)}`));
+  }
 
   if (params.taxRate > 0) {
     bytes.push(...line(`Tax (${params.taxRate}%): ${params.currency} ${params.taxAmount.toFixed(2)}`));
