@@ -16,27 +16,23 @@ export interface OrderRecord {
   currency: string;
   items: OrderItemRecord[];
   discount_amount?: string;
+  balance_paid_amount?: string;
   discount_card_id?: number | null;
+  discount_card?: DiscountCardRecord | null;
 }
 
 export interface DiscountCardRecord {
   id: number;
   card_number: string;
   customer_name: string;
+  customer_phone?: string | null;
   discount_percentage: string;
   accumulated_balance: string;
 }
 
-export interface DiscountApplicationRecord {
-  id: number;
-  mode: 'deduct' | 'accumulate' | 'redeem';
-  amount: string;
-  status: 'pending' | 'approved' | 'rejected';
-}
-
 export interface InvoiceRecord {
   order: {
-    id: number; status: string; subtotal: string; discount_amount: string; total: string;
+    id: number; status: string; subtotal: string; discount_amount: string; balance_paid_amount?: string; total: string;
     tax_rate: number; tax_amount: number;
     service_charge_rate: number; service_charge_amount: number;
     grand_total: number;

@@ -251,7 +251,22 @@
     "noShiftOpen": "No shift open",
     "searchResults": "Search results",
     "itemsCount": "{{count}} items",
-    "viewInvoice": "View invoice"
+    "viewInvoice": "View invoice",
+    "scanDiscountCard": "Scan discount card",
+    "scanCardHint": "Point the camera at the customer's card barcode.",
+    "cardCodePlaceholder": "Scan or type card number / phone",
+    "cardOnBill": "{{name}} — {{percent}}% to balance · balance {{balance}} {{currency}}",
+    "removeCard": "Remove",
+    "scanWithCamera": "Camera",
+    "attachCardFailed": "Could not add this card to the bill.",
+    "payFromBalance": "Amount from card balance",
+    "availableBalance": "Available balance: {{balance}} {{currency}}",
+    "remainingToPay": "Remaining to pay: {{amount}} {{currency}}",
+    "balanceCoversAll": "The balance covers the whole bill — this requires an owner/manager approval.",
+    "confirmPaidFromBalance": "Confirm (paid from balance)",
+    "approveFullBalance": "Approve paying the whole bill from the balance",
+    "balanceTooHigh": "The amount is higher than the card balance or the bill.",
+    "earnedAfterPayment": "{{percent}}% of the amount paid will be added to the card balance."
   },
   "common": {
     "previous": "Previous",
@@ -282,7 +297,10 @@
     "total": "Total",
     "statusLabel": "Status",
     "actionsLabel": "Actions",
-    "type": { "delivery": "Delivery", "pickup": "Pickup" },
+    "type": {
+      "delivery": "Delivery",
+      "pickup": "Pickup"
+    },
     "payment": {
       "cashOnDelivery": "Cash on delivery — not collected",
       "cashAtPickup": "Cash at pickup — not collected",
@@ -290,7 +308,11 @@
       "paidCard": "Paid · card",
       "paidOnline": "Paid online"
     },
-    "paymentMethods": { "online": "Online", "cash": "Cash", "card": "Card" },
+    "paymentMethods": {
+      "online": "Online",
+      "cash": "Cash",
+      "card": "Card"
+    },
     "tableNumber": "Table {{number}}",
     "staffBadge": "Staff",
     "status": {
@@ -357,7 +379,7 @@
   },
   "discountCards": {
     "title": "Discount Cards",
-    "subtitle": "Customer loyalty cards — a fixed discount % applied to invoices, subject to owner/manager approval.",
+    "subtitle": "Customer loyalty cards — registered by phone number. The card's percentage of every bill is added to the customer's balance, which they can spend on later bills.",
     "cardNumber": "Card #",
     "customer": "Customer",
     "discount": "Discount",
@@ -374,7 +396,26 @@
     "emailOptional": "Email (optional)",
     "discountPercentagePlaceholder": "Discount percentage",
     "registerFailed": "Could not register this card.",
-    "deleteConfirm": "Delete card \"{{number}}\" ({{name}})?"
+    "deleteConfirm": "Delete card \"{{number}}\" ({{name}})?",
+    "phone": "Customer phone number",
+    "email": "Email",
+    "emailRequired": "Email (required for email delivery)",
+    "sendVia": "Send the barcode to the customer by",
+    "viaSms": "SMS",
+    "viaEmail": "Email",
+    "cardNumberOptional": "Card number (optional — generated automatically)",
+    "confirmAndSend": "Confirm & send card",
+    "balance": "Balance",
+    "sentVia": "Sent by {{channel}}",
+    "notSentYet": "Not sent yet",
+    "resend": "Resend",
+    "resent": "Card sent to the customer.",
+    "resendFailed": "Could not send the card.",
+    "sentToCustomer": "Card registered and sent to the customer.",
+    "savedButNotSent": "The card was saved, but sending it failed: {{error}}",
+    "showBarcode": "Show barcode",
+    "barcodeTitle": "{{name}} — card barcode",
+    "openCardPage": "Open the customer card page"
   },
   "salesDashboard": {
     "title": "Sales Dashboard",
@@ -412,7 +453,10 @@
     },
     "addIngredient": "Add ingredient",
     "namePlaceholder": "Name",
-    "unit": { "gram": "Gram", "piece": "Piece" },
+    "unit": {
+      "gram": "Gram",
+      "piece": "Piece"
+    },
     "initialQuantityPlaceholder": "Initial quantity (optional)",
     "unitPricePlaceholder": "Unit price (optional)",
     "entryDate": "Entry date",
@@ -521,7 +565,11 @@
   "hr": {
     "title": "Human Resources",
     "subtitle": "Manage staff, attendance, and payroll.",
-    "tabs": { "employees": "Employees", "attendance": "Attendance", "payroll": "Payroll" },
+    "tabs": {
+      "employees": "Employees",
+      "attendance": "Attendance",
+      "payroll": "Payroll"
+    },
     "addEmployee": "Add Employee",
     "searchPlaceholder": "Search by name or position...",
     "employee": "Employee",
@@ -572,7 +620,11 @@
     "period": "Period",
     "employees": "Employees",
     "totalNet": "Total Net",
-    "payrollStatus": { "draft": "draft", "approved": "approved", "paid": "paid" },
+    "payrollStatus": {
+      "draft": "draft",
+      "approved": "approved",
+      "paid": "paid"
+    },
     "viewDetails": "View details",
     "approve": "Approve",
     "markAsPaid": "Mark as paid",
@@ -787,7 +839,11 @@
     "subtitle": "Your restaurant's blog — multilingual, with per-article SEO meta.",
     "newArticle": "New Article",
     "searchPlaceholder": "Search articles…",
-    "status": { "draft": "Draft", "scheduled": "Scheduled", "published": "Published" },
+    "status": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "published": "Published"
+    },
     "noArticlesYet": "No articles yet. Publishing posts is the fastest way to get your restaurant found in search.",
     "titleColumn": "Title",
     "languages": "Languages",

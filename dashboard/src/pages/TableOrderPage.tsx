@@ -9,12 +9,13 @@ import { buildDepartmentTicket, buildFullBillTicket, bytesToBase64 } from '../li
 import { useAuthStore } from '../store/authStore';
 import Modal from '../components/Modal';
 import ApprovalModal from '../components/ApprovalModal';
+import QrScannerModal from '../components/QrScannerModal';
 import SectionsBar from '../components/SectionsBar';
 import CategoriesList from '../components/CategoriesList';
 import ProductsGrid from '../components/ProductsGrid';
 import InvoicePanel from '../components/InvoicePanel';
 import type {
-  OrderRecord, DiscountCardRecord, DiscountApplicationRecord, InvoiceRecord,
+  OrderRecord, DiscountCardRecord, InvoiceRecord,
   DepartmentRecord, CategoryRecord, MenuItemOption, PrinterRecord, CartLine, CurrentShiftRecord,
 } from '../types/pos';
 
@@ -76,14 +77,14 @@ export default function TableOrderPage() {
   const [showPaymentChoice, setShowPaymentChoice] = useState(false);
 
   const [showDiscountLookup, setShowDiscountLookup] = useState(false);
-  const [discountCardNumber, setDiscountCardNumber] = useState('');
-  const [lookedUpCard, setLookedUpCard] = useState<DiscountCardRecord | null>(null);
-  const [discountMode, setDiscountMode] = useState<'deduct' | 'accumulate'>('deduct');
+  const [discountCode, setDiscountCode] = useState('');
   const [discountError, setDiscountError] = useState('');
-  const [lookingUp, setLookingUp] = useState(false);
-  const [requestingDiscount, setRequestingDiscount] = useState(false);
-  const [pendingApplication, setPendingApplication] = useState<DiscountApplicationRecord | null>(null);
-  const [showApprovalModal, setShowApprovalModal] = useState(false);
+  const [discountBusy, setDiscountBusy] = useState(false);
+  const [showCardScanner, setShowCardScanner] = useState(false);
+  // How much of the bill the customer pays from their card balance — the
+  // rest is cash or bank card. Paying all of it needs owner/manager approval.
+  const [balanceAmount, setBalanceAmount] = useState('');
+  const [showFullBalanceApproval, setShowFullBalanceApproval] = useState(false);
 
   const [departments, setDepartments] = useState<DepartmentRecord[]>([]);
   const [categories, setCategories] = useState<CategoryRecord[]>([]);
@@ -336,52 +337,35 @@ export default function TableOrderPage() {
     }
   };
 
-  const handleLookupCard = async () => {
-    if (!discountCardNumber.trim()) return;
-    setLookingUp(true);
-    setDiscountError('');
-    setLookedUpCard(null);
-    try {
-      const res = await api.get<DiscountCardRecord>('/discount-cards/lookup', { params: { card_number: discountCardNumber.trim() } });
-      setLookedUpCard(res.data);
-    } catch (err: any) {
-      setDiscountError(err.response?.data?.message || t('tableOrder.cardNotFound'));
-    } finally {
-      setLookingUp(false);
-    }
-  };
+  const attachedCard: DiscountCardRecord | null = order?.discount_card ?? null;
 
-  const handleRequestDiscount = async () => {
-    if (!order || !lookedUpCard) return;
-    setRequestingDiscount(true);
+  const handleAttachCard = async (code: string) => {
+    if (!order || !code.trim()) return;
+    setDiscountBusy(true);
     setDiscountError('');
     try {
-      const res = await api.post<DiscountApplicationRecord>(`/orders/${order.id}/discount-requests`, {
-        discount_card_id: lookedUpCard.id,
-        mode: discountMode,
-      });
-      setPendingApplication(res.data);
+      const res = await api.post<{ discount_card: DiscountCardRecord }>(`/orders/${order.id}/discount-card`, { code: code.trim() });
+      setOrder((prev) => (prev ? { ...prev, discount_card_id: res.data.discount_card.id, discount_card: res.data.discount_card } : prev));
+      setDiscountCode('');
       setShowDiscountLookup(false);
     } catch (err: any) {
-      setDiscountError(err.response?.data?.message || t('tableOrder.requestDiscountFailed'));
+      setDiscountError(err.response?.data?.message || t('tableOrder.attachCardFailed'));
     } finally {
-      setRequestingDiscount(false);
+      setDiscountBusy(false);
     }
   };
 
-  const handleApproveDiscount = async (credential: { password?: string; access_code?: string }) => {
-    if (!pendingApplication) return;
-    await api.post(`/discount-requests/${pendingApplication.id}/approve`, credential);
-    setShowApprovalModal(false);
-    setPendingApplication(null);
-    setLookedUpCard(null);
-    loadOrder();
-  };
-
-  const handleRejectDiscount = async () => {
-    if (!pendingApplication) return;
-    await api.post(`/discount-requests/${pendingApplication.id}/reject`);
-    setPendingApplication(null);
+  const handleRemoveCard = async () => {
+    if (!order) return;
+    setDiscountBusy(true);
+    try {
+      await api.delete(`/orders/${order.id}/discount-card`);
+      setOrder((prev) => (prev ? { ...prev, discount_card_id: null, discount_card: null } : prev));
+    } catch (err: any) {
+      setDiscountError(err.response?.data?.message || t('tableOrder.attachCardFailed'));
+    } finally {
+      setDiscountBusy(false);
+    }
   };
 
   const openTransferModal = async () => {
@@ -411,6 +395,7 @@ export default function TableOrderPage() {
   // empty one is just released, nothing was charged.
   const handleCloseTable = () => {
     if (order && order.items.length > 0) {
+      setBalanceAmount('');
       setShowPaymentChoice(true);
       return;
     }
@@ -418,18 +403,38 @@ export default function TableOrderPage() {
     closeTable();
   };
 
-  const closeTable = async (paymentMethod?: 'cash' | 'card') => {
+  const closeTable = async (paymentMethod?: 'cash' | 'card', approval?: { password?: string; access_code?: string }) => {
     setShowPaymentChoice(false);
     setClosing(true);
     setError('');
     try {
-      await api.post(`/tables/${tableId}/close`, paymentMethod ? { payment_method: paymentMethod } : {});
+      await api.post(`/tables/${tableId}/close`, {
+        ...(paymentMethod ? { payment_method: paymentMethod } : {}),
+        ...(attachedCard && balanceToUse > 0 ? { balance_amount: balanceToUse } : {}),
+        ...(approval ?? {}),
+      });
       navigate('/halls');
     } catch (err: any) {
       setError(err.response?.data?.message || t('tableOrder.closeFailed'));
     } finally {
       setClosing(false);
     }
+  };
+
+  // The balance is spent against the bill before tax/service charge (it
+  // works like a discount), so the remainder is re-taxed the same way the
+  // invoice is.
+  const billBeforeTax = order ? parseFloat(order.total) : 0;
+  const cardBalance = attachedCard ? parseFloat(attachedCard.accumulated_balance) : 0;
+  const balanceToUse = Math.max(0, parseFloat(balanceAmount) || 0);
+  const balanceInvalid = balanceToUse > cardBalance + 1e-9 || balanceToUse > billBeforeTax + 1e-9;
+  const balanceCoversAll = balanceToUse > 0 && balanceToUse >= billBeforeTax - 1e-9;
+  const surchargeRate = ((invoice?.order.tax_rate ?? 0) + (invoice?.order.service_charge_rate ?? 0)) / 100;
+  const remainingToPay = Math.max(0, billBeforeTax - balanceToUse) * (1 + surchargeRate);
+
+  const handleApproveFullBalance = async (credential: { password?: string; access_code?: string }) => {
+    setShowFullBalanceApproval(false);
+    await closeTable(undefined, credential);
   };
 
   const invoicePanelProps = order ? {
@@ -450,22 +455,17 @@ export default function TableOrderPage() {
     hasTransferPermission: hasPermission('transfer tables'),
     onOpenTransfer: openTransferModal,
     discount: {
-      hasPermission: hasPermission('manage discount cards'),
-      pendingApplication,
+      hasPermission: hasPermission('use discount cards'),
+      card: attachedCard,
       showLookup: showDiscountLookup,
-      onToggleLookup: () => setShowDiscountLookup(true),
-      cardNumber: discountCardNumber,
-      onCardNumberChange: setDiscountCardNumber,
-      onLookupCard: handleLookupCard,
-      lookingUp,
+      onToggleLookup: () => { setDiscountError(''); setShowDiscountLookup(true); },
+      code: discountCode,
+      onCodeChange: setDiscountCode,
+      onSubmitCode: () => handleAttachCard(discountCode),
+      onOpenCamera: () => setShowCardScanner(true),
+      busy: discountBusy,
       error: discountError,
-      lookedUpCard,
-      mode: discountMode,
-      onModeChange: setDiscountMode,
-      onRequestDiscount: handleRequestDiscount,
-      requesting: requestingDiscount,
-      onApproveClick: () => setShowApprovalModal(true),
-      onReject: handleRejectDiscount,
+      onRemoveCard: handleRemoveCard,
     },
   } : null;
 
@@ -616,7 +616,35 @@ export default function TableOrderPage() {
       <Modal isOpen={showPaymentChoice} onClose={() => setShowPaymentChoice(false)} title={t('tableOrder.paymentMethodTitle')}>
         <div className="space-y-4">
           <p className="text-sm text-gray-500">{t('tableOrder.closeConfirm')}</p>
-          <div className="grid grid-cols-2 gap-3">
+          {attachedCard && order && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 space-y-2">
+              <label className="block text-sm font-medium text-gray-800">{t('tableOrder.payFromBalance')}</label>
+              <input
+                type="number" min={0} step="0.01" max={Math.min(cardBalance, billBeforeTax)} inputMode="decimal"
+                className="input w-full bg-white" placeholder="0.00"
+                value={balanceAmount} onChange={(e) => setBalanceAmount(e.target.value)}
+              />
+              <p className="text-xs text-gray-500">{t('tableOrder.availableBalance', { balance: cardBalance.toFixed(2), currency: order.currency })}</p>
+              {balanceInvalid ? (
+                <p className="text-xs text-red-500">{t('tableOrder.balanceTooHigh')}</p>
+              ) : balanceCoversAll ? (
+                <p className="text-xs text-amber-700">{t('tableOrder.balanceCoversAll')}</p>
+              ) : (
+                <p className="text-sm font-semibold text-gray-900">{t('tableOrder.remainingToPay', { amount: remainingToPay.toFixed(2), currency: order.currency })}</p>
+              )}
+              <p className="text-xs text-gray-400">{t('tableOrder.earnedAfterPayment', { percent: parseFloat(attachedCard.discount_percentage) })}</p>
+            </div>
+          )}
+          {balanceCoversAll && !balanceInvalid ? (
+            <button
+              type="button"
+              onClick={() => { setShowPaymentChoice(false); setShowFullBalanceApproval(true); }}
+              className="btn btn-primary w-full"
+            >
+              {t('tableOrder.confirmPaidFromBalance')}
+            </button>
+          ) : (
+          <div className={`grid grid-cols-2 gap-3 ${balanceInvalid ? 'opacity-50 pointer-events-none' : ''}`}>
             <button
               type="button"
               onClick={() => closeTable('cash')}
@@ -632,6 +660,7 @@ export default function TableOrderPage() {
               <CreditCard size={28} className="text-blue-600" /> {t('tableOrder.payCard')}
             </button>
           </div>
+          )}
         </div>
       </Modal>
 
@@ -643,11 +672,20 @@ export default function TableOrderPage() {
       />
 
       <ApprovalModal
-        isOpen={showApprovalModal}
-        onClose={() => setShowApprovalModal(false)}
-        title={t('tableOrder.approveDiscount')}
-        onApprove={handleApproveDiscount}
+        isOpen={showFullBalanceApproval}
+        onClose={() => setShowFullBalanceApproval(false)}
+        title={t('tableOrder.approveFullBalance')}
+        onApprove={handleApproveFullBalance}
       />
+
+      {showCardScanner && (
+        <QrScannerModal
+          title={t('tableOrder.scanDiscountCard')}
+          hint={t('tableOrder.scanCardHint')}
+          onScan={(text) => { setShowCardScanner(false); handleAttachCard(text); }}
+          onClose={() => setShowCardScanner(false)}
+        />
+      )}
     </div>
   );
 }

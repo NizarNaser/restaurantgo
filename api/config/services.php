@@ -66,4 +66,13 @@ return [
         'model' => env('OPENAI_MODEL', 'gpt-4o-mini'),
     ],
 
+    // Customer-facing text messages (discount card delivery). `log` only
+    // writes the message to the log; `twilio` sends it for real.
+    'sms' => [
+        'driver'       => env('SMS_DRIVER', 'log'),
+        'twilio_sid'   => env('TWILIO_SID'),
+        'twilio_token' => env('TWILIO_AUTH_TOKEN'),
+        'twilio_from'  => env('TWILIO_FROM'),
+    ],
+
 ];

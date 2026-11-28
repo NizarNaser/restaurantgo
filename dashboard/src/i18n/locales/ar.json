@@ -251,7 +251,22 @@
     "noShiftOpen": "لا توجد وردية مفتوحة",
     "searchResults": "نتائج البحث",
     "itemsCount": "{{count}} صنف",
-    "viewInvoice": "عرض الفاتورة"
+    "viewInvoice": "عرض الفاتورة",
+    "scanDiscountCard": "مسح بطاقة الخصم",
+    "scanCardHint": "وجّه الكاميرا نحو باركود بطاقة الزبون.",
+    "cardCodePlaceholder": "امسح أو اكتب رقم البطاقة / الهاتف",
+    "cardOnBill": "{{name}} — {{percent}}% إلى الرصيد · الرصيد {{balance}} {{currency}}",
+    "removeCard": "إزالة",
+    "scanWithCamera": "الكاميرا",
+    "attachCardFailed": "تعذّرت إضافة هذه البطاقة إلى الفاتورة.",
+    "payFromBalance": "المبلغ المدفوع من رصيد البطاقة",
+    "availableBalance": "الرصيد المتاح: {{balance}} {{currency}}",
+    "remainingToPay": "المتبقي للدفع: {{amount}} {{currency}}",
+    "balanceCoversAll": "الرصيد يغطي كامل الفاتورة — يتطلب ذلك موافقة المالك/المدير.",
+    "confirmPaidFromBalance": "تأكيد (مدفوع من الرصيد)",
+    "approveFullBalance": "الموافقة على دفع كامل الفاتورة من الرصيد",
+    "balanceTooHigh": "المبلغ أكبر من رصيد البطاقة أو من قيمة الفاتورة.",
+    "earnedAfterPayment": "ستُضاف {{percent}}% من المبلغ المدفوع إلى رصيد البطاقة."
   },
   "common": {
     "previous": "السابق",
@@ -282,7 +297,10 @@
     "total": "الإجمالي",
     "statusLabel": "الحالة",
     "actionsLabel": "إجراءات",
-    "type": { "delivery": "توصيل", "pickup": "استلام من المطعم" },
+    "type": {
+      "delivery": "توصيل",
+      "pickup": "استلام من المطعم"
+    },
     "payment": {
       "cashOnDelivery": "نقدًا عند التوصيل — لم يُحصَّل",
       "cashAtPickup": "نقدًا عند الاستلام — لم يُحصَّل",
@@ -290,7 +308,11 @@
       "paidCard": "مدفوع · بطاقة",
       "paidOnline": "مدفوع أونلاين"
     },
-    "paymentMethods": { "online": "أونلاين", "cash": "نقدًا", "card": "بطاقة" },
+    "paymentMethods": {
+      "online": "أونلاين",
+      "cash": "نقدًا",
+      "card": "بطاقة"
+    },
     "tableNumber": "طاولة {{number}}",
     "staffBadge": "موظف",
     "status": {
@@ -357,7 +379,7 @@
   },
   "discountCards": {
     "title": "بطاقات الخصم",
-    "subtitle": "بطاقات ولاء الزبائن — نسبة خصم ثابتة تُطبّق على الفواتير، وتخضع لموافقة المالك/المدير.",
+    "subtitle": "بطاقات ولاء الزبائن — تُسجَّل برقم الهاتف. تُضاف نسبة البطاقة من كل فاتورة إلى رصيد الزبون، ويمكنه استخدام الرصيد في الفواتير اللاحقة.",
     "cardNumber": "رقم البطاقة",
     "customer": "الزبون",
     "discount": "الخصم",
@@ -374,7 +396,26 @@
     "emailOptional": "البريد الإلكتروني (اختياري)",
     "discountPercentagePlaceholder": "نسبة الخصم",
     "registerFailed": "تعذّر تسجيل هذه البطاقة.",
-    "deleteConfirm": "حذف البطاقة \"{{number}}\" ({{name}})؟"
+    "deleteConfirm": "حذف البطاقة \"{{number}}\" ({{name}})؟",
+    "phone": "رقم هاتف الزبون",
+    "email": "البريد الإلكتروني",
+    "emailRequired": "البريد الإلكتروني (مطلوب للإرسال بالبريد)",
+    "sendVia": "إرسال الباركود إلى الزبون عبر",
+    "viaSms": "رسالة SMS",
+    "viaEmail": "البريد الإلكتروني",
+    "cardNumberOptional": "رقم البطاقة (اختياري — يُولَّد تلقائياً)",
+    "confirmAndSend": "تأكيد وإرسال البطاقة",
+    "balance": "الرصيد",
+    "sentVia": "أُرسلت عبر {{channel}}",
+    "notSentYet": "لم تُرسل بعد",
+    "resend": "إعادة الإرسال",
+    "resent": "تم إرسال البطاقة إلى الزبون.",
+    "resendFailed": "تعذّر إرسال البطاقة.",
+    "sentToCustomer": "تم تسجيل البطاقة وإرسالها إلى الزبون.",
+    "savedButNotSent": "تم حفظ البطاقة، لكن فشل إرسالها: {{error}}",
+    "showBarcode": "عرض الباركود",
+    "barcodeTitle": "{{name}} — باركود البطاقة",
+    "openCardPage": "فتح صفحة بطاقة الزبون"
   },
   "salesDashboard": {
     "title": "لوحة المبيعات",
@@ -412,7 +453,10 @@
     },
     "addIngredient": "إضافة مادة خام",
     "namePlaceholder": "الاسم",
-    "unit": { "gram": "غرام", "piece": "قطعة" },
+    "unit": {
+      "gram": "غرام",
+      "piece": "قطعة"
+    },
     "initialQuantityPlaceholder": "الكمية الأولية (اختياري)",
     "unitPricePlaceholder": "سعر الوحدة (اختياري)",
     "entryDate": "تاريخ الإدخال",
@@ -521,7 +565,11 @@
   "hr": {
     "title": "الموارد البشرية",
     "subtitle": "إدارة الموظفين والحضور والرواتب.",
-    "tabs": { "employees": "الموظفون", "attendance": "الحضور", "payroll": "الرواتب" },
+    "tabs": {
+      "employees": "الموظفون",
+      "attendance": "الحضور",
+      "payroll": "الرواتب"
+    },
     "addEmployee": "إضافة موظف",
     "searchPlaceholder": "ابحث بالاسم أو المنصب...",
     "employee": "الموظف",
@@ -572,7 +620,11 @@
     "period": "الفترة",
     "employees": "الموظفون",
     "totalNet": "صافي الإجمالي",
-    "payrollStatus": { "draft": "مسودة", "approved": "معتمدة", "paid": "مدفوعة" },
+    "payrollStatus": {
+      "draft": "مسودة",
+      "approved": "معتمدة",
+      "paid": "مدفوعة"
+    },
     "viewDetails": "عرض التفاصيل",
     "approve": "اعتماد",
     "markAsPaid": "تحديد كمدفوعة",
@@ -787,7 +839,11 @@
     "subtitle": "مدونة مطعمك — متعددة اللغات، مع بيانات SEO خاصة بكل مقال.",
     "newArticle": "مقال جديد",
     "searchPlaceholder": "ابحث في المقالات…",
-    "status": { "draft": "مسودة", "scheduled": "مجدولة", "published": "منشورة" },
+    "status": {
+      "draft": "مسودة",
+      "scheduled": "مجدولة",
+      "published": "منشورة"
+    },
     "noArticlesYet": "لا توجد مقالات بعد. نشر المقالات هو أسرع طريقة لظهور مطعمك في نتائج البحث.",
     "titleColumn": "العنوان",
     "languages": "اللغات",
