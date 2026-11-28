@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
 use App\Models\MenuItem;
+use App\Models\DiscountCard;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Services\AuditService;
@@ -141,7 +142,7 @@ class OrderController extends Controller
     {
         $this->authorizeTenant($order);
 
-        $order->load(['items.menuItem.category.department.translations', 'table.hall', 'openedBy']);
+        $order->load(['items.menuItem.category.department.translations', 'table.hall', 'openedBy', 'discountCard']);
 
         // Department only ever depends on the menu item, so it's constant
         // across every raw row a grouped line was built from — look it up
@@ -167,27 +168,35 @@ class OrderController extends Controller
             }
         }
 
+        // A direct-discount card on a still-open bill: show (and tax) the
+        // discount it will take off at payment, so the printed bill matches
+        // what the customer pays. It is applied for real in tables/close.
+        $pendingCardDiscount = DiscountCard::pendingDirectDiscount($order);
+        $discountAmount = Currency::round((float) $order->discount_amount + $pendingCardDiscount, $order->currency);
+        $netTotal = Currency::round((float) $order->total - $pendingCardDiscount, $order->currency);
+
         $tenant = app('tenant');
         $taxRate = (float) $tenant->tax_rate;
-        $taxAmount = Currency::round(((float) $order->total) * $taxRate / 100, $order->currency);
+        $taxAmount = Currency::round($netTotal * $taxRate / 100, $order->currency);
 
         // Dine-in only (this endpoint only ever serves the Halls & Tables
         // bill/invoice) — delivery/online orders never see this. The owner
         // can disclose the rate to customers without charging it yet (or
         // vice versa), hence the separate apply_to_invoice toggle.
         $serviceChargeRate = $tenant->service_charge_apply_to_invoice ? (float) $tenant->service_charge_rate : 0.0;
-        $serviceChargeAmount = Currency::round(((float) $order->total) * $serviceChargeRate / 100, $order->currency);
+        $serviceChargeAmount = Currency::round($netTotal * $serviceChargeRate / 100, $order->currency);
 
-        $grandTotal = Currency::round(((float) $order->total) + $taxAmount + $serviceChargeAmount, $order->currency);
+        $grandTotal = Currency::round($netTotal + $taxAmount + $serviceChargeAmount, $order->currency);
 
         return response()->json([
             'order' => [
                 'id'              => $order->id,
                 'status'          => $order->status,
                 'subtotal'        => $order->subtotal,
-                'discount_amount' => $order->discount_amount,
+                'discount_amount' => number_format($discountAmount, 3, '.', ''),
+                'card_discount_pending' => $pendingCardDiscount,
                 'balance_paid_amount' => $order->balance_paid_amount,
-                'total'           => $order->total,
+                'total'           => number_format($netTotal, 3, '.', ''),
                 'tax_rate'    => $taxRate,
                 'tax_amount'  => $taxAmount,
                 'service_charge_rate'   => $serviceChargeRate,

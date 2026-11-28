@@ -5,6 +5,7 @@ import { Loader2, X, ArrowLeft, Lock, Clock, Banknote, CreditCard } from 'lucide
 import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import PosPrinter from '../plugins/posPrinter';
+import PrintableBill from '../components/PrintableBill';
 import { buildDepartmentTicket, buildFullBillTicket, bytesToBase64 } from '../lib/escpos';
 import { useAuthStore } from '../store/authStore';
 import Modal from '../components/Modal';
@@ -157,7 +158,7 @@ export default function TableOrderPage() {
       setInvoice(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order?.id, order?.total, order?.discount_amount]);
+  }, [order?.id, order?.total, order?.discount_amount, order?.discount_card_id]);
 
   const handleOpenTable = async () => {
     setOpening(true);
@@ -311,7 +312,8 @@ export default function TableOrderPage() {
             tableNumber,
             hallName,
             items: res.data.items.map((i) => ({ name: i.name, weight: i.weight, quantity: i.quantity, subtotal: i.subtotal })),
-            subtotal: res.data.order.total,
+            subtotal: parseFloat(res.data.order.subtotal).toFixed(2),
+            discountAmount: parseFloat(res.data.order.discount_amount ?? '0'),
             taxRate: res.data.order.tax_rate,
             taxAmount: res.data.order.tax_amount,
             serviceChargeRate: res.data.order.service_charge_rate,
@@ -476,6 +478,7 @@ export default function TableOrderPage() {
 
   return (
     <div className="h-full flex flex-col">
+      {invoice && <PrintableBill invoice={invoice} />}
       <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-gray-200 bg-white shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <button

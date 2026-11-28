@@ -6,7 +6,6 @@ use App\Exceptions\SmsAlreadySent;
 use App\Exceptions\SmsRateLimited;
 use App\Exceptions\SmsSendFailed;
 use App\Http\Controllers\Controller;
-use App\Models\Branch;
 use App\Models\DiscountCard;
 use App\Models\User;
 use App\Services\AuditService;
@@ -173,14 +172,8 @@ class DiscountCardController extends Controller
     {
         $request->validate(['code' => ['required_without:card_number', 'nullable', 'string', 'max:500'], 'card_number' => ['nullable', 'string', 'max:500']]);
 
-        $code = trim((string) ($request->input('code') ?? $request->input('card_number')));
-        $tenantId = app('tenant')->id;
-        $phones = array_values(array_unique(array_filter([$code, PhoneNumber::tryE164($code, $this->defaultCountry())])));
-
-        $card = DiscountCard::findActiveByCode($tenantId, $code)
-            ?? DiscountCard::where('tenant_id', $tenantId)->where('is_active', true)
-                ->where('status', '!=', DiscountCard::STATUS_DRAFT)
-                ->whereIn('customer_phone', $phones)->first();
+        $code = (string) ($request->input('code') ?? $request->input('card_number'));
+        $card = DiscountCard::findActiveForScan(app('tenant')->id, $code);
 
         abort_if(! $card, 404, 'No active discount card found for that code.');
 
@@ -246,12 +239,9 @@ class DiscountCardController extends Controller
         return $phone;
     }
 
-    /** The country of the restaurant's first branch that has one set. */
     private function defaultCountry(): ?string
     {
-        $country = Branch::where('tenant_id', app('tenant')->id)->whereNotNull('country')->orderBy('id')->value('country');
-
-        return $country ? strtoupper($country) : null;
+        return DiscountCard::defaultCountryFor(app('tenant')->id);
     }
 
     private function generateCardNumber(int $tenantId): string

@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
+use App\Services\Currency;
+use App\Support\PhoneNumber;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -128,6 +130,61 @@ class DiscountCard extends Model
             ->where('status', '!=', self::STATUS_DRAFT)
             ->where(fn ($query) => $query->where('barcode_token', $token)->orWhere('card_number', $code))
             ->first();
+    }
+
+    /**
+     * What floor staff scan or type onto a bill: the barcode/link, the card
+     * number, or the customer's phone number (in any common format — read in
+     * the restaurant's country when it has no country code).
+     */
+    public static function findActiveForScan(int $tenantId, string $code): ?self
+    {
+        $code = trim($code);
+        if ($code === '') {
+            return null;
+        }
+
+        $card = self::findActiveByCode($tenantId, $code);
+        if ($card) {
+            return $card;
+        }
+
+        $phones = array_values(array_unique(array_filter([$code, PhoneNumber::tryE164($code, self::defaultCountryFor($tenantId))])));
+
+        return self::where('tenant_id', $tenantId)
+            ->where('is_active', true)
+            ->where('status', '!=', self::STATUS_DRAFT)
+            ->whereIn('customer_phone', $phones)
+            ->first();
+    }
+
+    /** The restaurant's country (its first branch that has one) — for reading local phone numbers. */
+    public static function defaultCountryFor(int $tenantId): ?string
+    {
+        $country = Branch::where('tenant_id', $tenantId)->whereNotNull('country')->orderBy('id')->value('country');
+
+        return $country ? strtoupper($country) : null;
+    }
+
+    /**
+     * The discount a direct card will take off this still-open order when
+     * it is paid (DiscountCardSettlementService applies it then) — so the
+     * bill can show it beforehand. 0 once it has been applied.
+     */
+    public static function pendingDirectDiscount(Order $order): float
+    {
+        if (! $order->discount_card_id || in_array($order->status, ['completed', 'cancelled'], true)) {
+            return 0.0;
+        }
+
+        $card = $order->relationLoaded('discountCard') ? $order->discountCard : $order->discountCard()->first();
+        if (! $card || ! $card->is_active || ! $card->isDirect()) {
+            return 0.0;
+        }
+
+        $total = (float) $order->total;
+
+        return min($total, Currency::round($total * ((float) $card->discount_percentage) / 100, $order->currency));
     }
 
     public function accumulate(float $amount): void
