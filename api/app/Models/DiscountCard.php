@@ -14,17 +14,31 @@ class DiscountCard extends Model
 
     public const CHANNEL_EMAIL = 'email';
 
+    /** The card's percentage of each bill is credited to its balance. */
+    public const TYPE_BONUS = 'bonus';
+
+    /** The card's percentage is taken straight off the bill — no balance. */
+    public const TYPE_DIRECT = 'direct';
+
+    public const STATUS_DRAFT = 'draft';
+
+    public const STATUS_CONFIRMED = 'confirmed';
+
     protected $fillable = [
         'tenant_id', 'card_number', 'customer_name', 'customer_birth_date',
         'customer_phone', 'customer_email', 'discount_percentage',
         'accumulated_balance', 'is_active', 'registered_by_user_id',
         'barcode_token', 'delivery_channel', 'card_sent_at',
+        'status', 'card_type', 'confirmed_at', 'customer_country', 'customer_locale',
     ];
 
-    /** The barcode token is the customer's personal credential — never listed in API output. */
+    /**
+     * The barcode token is the customer's personal credential — never listed
+     * in API output. card_url (which contains it) is not appended by default
+     * either: only the admin card-management endpoints add it, so floor staff
+     * who scan a card never receive a link to open its barcode themselves.
+     */
     protected $hidden = ['barcode_token'];
-
-    protected $appends = ['card_url'];
 
     protected $casts = [
         'customer_birth_date' => 'date',
@@ -32,13 +46,33 @@ class DiscountCard extends Model
         'accumulated_balance' => 'decimal:3',
         'is_active' => 'boolean',
         'card_sent_at' => 'datetime',
+        'confirmed_at' => 'datetime',
     ];
 
     protected static function booted(): void
     {
         static::creating(function (DiscountCard $card) {
-            $card->barcode_token ??= Str::random(40);
+            $card->barcode_token ??= self::generateToken();
         });
+    }
+
+    /**
+     * The card's link credential: 32 bytes from the CSPRNG, base64url
+     * encoded (43 characters, no padding). Never derived from the id.
+     */
+    public static function generateToken(): string
+    {
+        return rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+    }
+
+    public function isDirect(): bool
+    {
+        return $this->card_type === self::TYPE_DIRECT;
+    }
+
+    public function isConfirmed(): bool
+    {
+        return $this->status !== self::STATUS_DRAFT;
     }
 
     public function tenant()
@@ -51,15 +85,28 @@ class DiscountCard extends Model
         return $this->hasMany(DiscountApplication::class);
     }
 
+    public function smsLogs()
+    {
+        return $this->hasMany(DiscountCardSmsLog::class);
+    }
+
+    public function latestSmsLog()
+    {
+        return $this->hasOne(DiscountCardSmsLog::class)->latestOfMany();
+    }
+
     public function registeredBy()
     {
         return $this->belongsTo(User::class, 'registered_by_user_id');
     }
 
-    /** The customer's personal card page — also exactly what the barcode encodes. */
+    /**
+     * The customer's personal card page (`APP_BASE_URL/c/<token>`) — the
+     * link texted to them, and exactly what the barcode encodes.
+     */
     public function getCardUrlAttribute(): ?string
     {
-        return $this->barcode_token ? route('discount-card.show', ['token' => $this->barcode_token]) : null;
+        return $this->barcode_token ? rtrim((string) config('app.base_url'), '/').'/c/'.$this->barcode_token : null;
     }
 
     /**
@@ -78,6 +125,7 @@ class DiscountCard extends Model
 
         return self::where('tenant_id', $tenantId)
             ->where('is_active', true)
+            ->where('status', '!=', self::STATUS_DRAFT)
             ->where(fn ($query) => $query->where('barcode_token', $token)->orWhere('card_number', $code))
             ->first();
     }

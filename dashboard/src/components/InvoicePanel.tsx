@@ -141,12 +141,14 @@ export default function InvoicePanel({
               <div className="flex items-center gap-2 bg-emerald-50 text-emerald-700 text-xs px-3 py-2 rounded-lg">
                 <Percent size={12} className="shrink-0" />
                 <span className="flex-1">
-                  {t('tableOrder.cardOnBill', {
-                    name: discount.card.customer_name,
-                    percent: parseFloat(discount.card.discount_percentage),
-                    balance: parseFloat(discount.card.accumulated_balance).toFixed(2),
-                    currency,
-                  })}
+                  {discount.card.card_type === 'direct'
+                    ? t('tableOrder.directCardOnBill', { name: discount.card.customer_name, percent: parseFloat(discount.card.discount_percentage) })
+                    : t('tableOrder.cardOnBill', {
+                      name: discount.card.customer_name,
+                      percent: parseFloat(discount.card.discount_percentage),
+                      balance: parseFloat(discount.card.accumulated_balance).toFixed(2),
+                      currency,
+                    })}
                 </span>
                 <button type="button" onClick={discount.onRemoveCard} disabled={discount.busy} className="text-gray-400 hover:text-red-500" aria-label={t('tableOrder.removeCard')}>
                   <X size={14} />

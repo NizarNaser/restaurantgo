@@ -266,7 +266,9 @@
     "confirmPaidFromBalance": "تأكيد (مدفوع من الرصيد)",
     "approveFullBalance": "الموافقة على دفع كامل الفاتورة من الرصيد",
     "balanceTooHigh": "المبلغ أكبر من رصيد البطاقة أو من قيمة الفاتورة.",
-    "earnedAfterPayment": "ستُضاف {{percent}}% من المبلغ المدفوع إلى رصيد البطاقة."
+    "earnedAfterPayment": "ستُضاف {{percent}}% من المبلغ المدفوع إلى رصيد البطاقة.",
+    "directCardOnBill": "{{name}} — خصم مباشر {{percent}}% عند الدفع",
+    "directDiscountAtPayment": "خصم مباشر {{percent}}%: ‎-{{amount}} {{currency}}"
   },
   "common": {
     "previous": "السابق",
@@ -415,7 +417,24 @@
     "savedButNotSent": "تم حفظ البطاقة، لكن فشل إرسالها: {{error}}",
     "showBarcode": "عرض الباركود",
     "barcodeTitle": "{{name}} — باركود البطاقة",
-    "openCardPage": "فتح صفحة بطاقة الزبون"
+    "openCardPage": "فتح صفحة بطاقة الزبون",
+    "saveDraft": "حفظ كمسودة ومراجعة",
+    "reviewTitle": "مراجعة البطاقة قبل الإرسال",
+    "reviewHint": "البطاقة محفوظة كمسودة ولم يُرسل شيء للزبون بعد. تأكد من البيانات ثم اضغط «تأكيد وإرسال».",
+    "keepDraft": "إبقاؤها كمسودة",
+    "draft": "مسودة",
+    "confirmCard": "تأكيد وإرسال",
+    "country": "دولة رقم الهاتف",
+    "countryHint": "تُستخدم فقط إذا كُتب الرقم بدون رمز الدولة (+)",
+    "messageLanguage": "لغة الرسالة",
+    "languageDefault": "لغة المطعم الافتراضية",
+    "lastSmsFailed": "فشل آخر إرسال: {{error}}",
+    "alreadyConfirmed": "هذه البطاقة مؤكدة مسبقاً، ولم يُرسل شيء جديد.",
+    "cardType": "نوع البطاقة",
+    "typeBonus": "بونص (رصيد)",
+    "typeBonusHint": "تُضاف النسبة من كل فاتورة إلى رصيد الزبون",
+    "typeDirect": "خصم مباشر",
+    "typeDirectHint": "تُخصم النسبة من الفاتورة مباشرة، بدون رصيد"
   },
   "salesDashboard": {
     "title": "لوحة المبيعات",

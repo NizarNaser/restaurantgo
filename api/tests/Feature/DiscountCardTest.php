@@ -5,10 +5,12 @@ use App\Models\Hall;
 use App\Models\MenuCategory;
 use App\Models\MenuItem;
 use App\Models\Order;
+use App\Models\StaffCard;
 use App\Models\Table;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\DiscountCardIssued;
+use App\Services\DiscountCardDeliveryService;
 use App\Services\SmsService;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Sanctum\Sanctum;
@@ -56,19 +58,31 @@ function openBillWithCard(object $test, int $quantity = 2): array
     return $order;
 }
 
-it('registers a card by phone number and texts the customer their barcode link', function () {
+it('registers a card as a draft and texts the barcode link only once staff confirm it', function () {
     $sms = $this->mock(SmsService::class);
-    $sms->shouldReceive('send')->once()->withArgs(fn ($phone, $message) => $phone === '+49222222' && str_contains($message, '/discount-card/'));
+    $sms->shouldReceive('mode')->andReturn('live');
+    $sms->shouldReceive('sendSms')->once()
+        ->withArgs(fn ($phone, $message) => $phone === '+4915112345678' && str_contains($message, '/c/'))
+        ->andReturn('SM123');
 
     Sanctum::actingAs($this->owner, ['*']);
     $response = $this->postJson('/api/discount-cards', [
-        'customer_phone' => '+49222222', 'customer_name' => 'Lina',
+        'customer_phone' => '0151 1234 5678', 'customer_country' => 'DE', 'customer_name' => 'Lina',
         'delivery_channel' => 'sms', 'discount_percentage' => 5,
-    ])->assertCreated()->assertJsonPath('delivered', true)->assertJsonMissingPath('barcode_token');
+    ])->assertCreated()->assertJsonPath('status', 'draft')->assertJsonPath('customer_phone', '+4915112345678')
+        ->assertJsonMissingPath('barcode_token');
 
     $card = DiscountCard::findOrFail($response->json('id'));
     expect($card->card_number)->toStartWith('DC-');
+    expect($card->card_sent_at)->toBeNull();
+    $this->get($card->card_url)->assertNotFound();
+
+    $this->postJson("/api/discount-cards/{$card->id}/confirm")->assertOk()->assertJsonPath('delivered', true);
+
+    $card->refresh();
+    expect($card->status)->toBe('confirmed');
     expect($card->card_sent_at)->not->toBeNull();
+    expect($card->smsLogs()->first())->status->toBe('sent')->provider_message_id->toBe('SM123');
 
     $this->get($card->card_url)->assertOk()->assertSee('Lina')->assertSee('<svg', false);
 });
@@ -77,10 +91,13 @@ it('e-mails the barcode when the customer chooses e-mail', function () {
     Notification::fake();
 
     Sanctum::actingAs($this->owner, ['*']);
-    $this->postJson('/api/discount-cards', [
-        'customer_phone' => '+49333333', 'customer_name' => 'Omar', 'customer_email' => 'omar@example.com',
+    $id = $this->postJson('/api/discount-cards', [
+        'customer_phone' => '+4915133333333', 'customer_name' => 'Omar', 'customer_email' => 'omar@example.com',
         'delivery_channel' => 'email', 'discount_percentage' => 5,
-    ])->assertCreated()->assertJsonPath('delivered', true);
+    ])->assertCreated()->json('id');
+
+    Notification::assertNothingSent();
+    $this->postJson("/api/discount-cards/{$id}/confirm")->assertOk()->assertJsonPath('delivered', true);
 
     Notification::assertSentOnDemand(DiscountCardIssued::class, fn ($notification, $channels, $notifiable) => $notifiable->routes['mail'] === 'omar@example.com');
 });
@@ -89,12 +106,17 @@ it('requires an e-mail address when the customer chooses e-mail, and a unique ph
     Sanctum::actingAs($this->owner, ['*']);
 
     $this->postJson('/api/discount-cards', [
-        'customer_phone' => '+49444444', 'customer_name' => 'No Mail',
+        'customer_phone' => '+4915144444444', 'customer_name' => 'No Mail',
         'delivery_channel' => 'email', 'discount_percentage' => 5,
     ])->assertStatus(422)->assertJsonValidationErrors('customer_email');
 
     $this->postJson('/api/discount-cards', [
-        'customer_phone' => $this->card->customer_phone, 'customer_name' => 'Duplicate',
+        'customer_phone' => '+4915155555555', 'customer_name' => 'First',
+        'delivery_channel' => 'sms', 'discount_percentage' => 5,
+    ])->assertCreated();
+
+    $this->postJson('/api/discount-cards', [
+        'customer_phone' => '0151 5555 5555', 'customer_country' => 'DE', 'customer_name' => 'Duplicate',
         'delivery_channel' => 'sms', 'discount_percentage' => 5,
     ])->assertStatus(422)->assertJsonValidationErrors('customer_phone');
 });
@@ -102,11 +124,11 @@ it('requires an e-mail address when the customer chooses e-mail, and a unique ph
 it('lets a waiter scan a card but not register one', function () {
     Sanctum::actingAs($this->waiter, ['*']);
 
-    $this->getJson('/api/discount-cards/lookup?code=' . urlencode($this->card->card_url))
+    $this->getJson('/api/discount-cards/lookup?code='.urlencode($this->card->card_url))
         ->assertOk()->assertJsonPath('id', $this->card->id);
 
     $this->postJson('/api/discount-cards', [
-        'customer_phone' => '+49555555', 'customer_name' => 'X', 'delivery_channel' => 'sms', 'discount_percentage' => 5,
+        'customer_phone' => '+4915166666666', 'customer_name' => 'X', 'delivery_channel' => 'sms', 'discount_percentage' => 5,
     ])->assertForbidden();
 });
 
@@ -161,9 +183,9 @@ it('requires an owner or manager approval to pay the whole bill from the balance
 
 function ownerAccessCode(object $test): string
 {
-    \App\Models\StaffCard::updateOrCreate(
+    StaffCard::updateOrCreate(
         ['tenant_id' => $test->tenant->id, 'user_id' => $test->owner->id],
-        ['card_identifier' => 'OWNER-DC-' . uniqid(), 'access_code' => '9876', 'is_active' => true],
+        ['card_identifier' => 'OWNER-DC-'.uniqid(), 'access_code' => '9876', 'is_active' => true],
     );
 
     return '9876';
@@ -172,9 +194,62 @@ function ownerAccessCode(object $test): string
 it('renders the e-mail with the barcode embedded', function () {
     $this->card->update(['customer_email' => 'card@example.com', 'delivery_channel' => 'email']);
 
-    app(\App\Services\DiscountCardDeliveryService::class)->send($this->card->fresh()->load('tenant'));
+    app(DiscountCardDeliveryService::class)->sendEmail($this->card->fresh()->load('tenant'));
 
     $sent = collect(app('mailer')->getSymfonyTransport()->messages());
     expect($sent)->toHaveCount(1);
     expect($sent->first()->getOriginalMessage()->getAttachments())->toHaveCount(1);
+});
+
+it('never gives floor staff a link to open a card barcode themselves', function () {
+    $order = openBillWithCard($this);
+
+    $this->getJson('/api/discount-cards/lookup?code='.urlencode($this->card->card_url))
+        ->assertOk()->assertJsonMissingPath('card_url')->assertJsonMissingPath('barcode_token');
+    $this->getJson("/api/tables/{$this->table->id}/order")
+        ->assertOk()->assertJsonPath('order.discount_card.id', $this->card->id)
+        ->assertJsonMissingPath('order.discount_card.card_url');
+    $this->getJson('/api/discount-cards')->assertForbidden();
+
+    Sanctum::actingAs($this->owner, ['*']);
+    $this->getJson('/api/discount-cards')->assertOk()->assertJsonPath('0.card_url', $this->card->card_url);
+});
+
+it('takes a direct card percentage straight off the bill without touching any balance', function () {
+    $this->card->update(['card_type' => DiscountCard::TYPE_DIRECT, 'discount_percentage' => 15, 'accumulated_balance' => 0]);
+    $order = openBillWithCard($this);
+
+    $this->postJson("/api/tables/{$this->table->id}/close", ['payment_method' => 'cash'])
+        ->assertOk()
+        ->assertJsonPath('discount_card.type', 'direct')
+        ->assertJsonPath('discount_card.discounted', 15)
+        ->assertJsonPath('discount_card.earned', 0);
+
+    $order = Order::findOrFail($order['id']);
+    expect((float) $order->discount_amount)->toBe(15.0);
+    expect((float) $order->total)->toBe(85.0);
+    expect((float) $this->card->fresh()->accumulated_balance)->toBe(0.0);
+});
+
+it('refuses to pay from the balance of a direct card', function () {
+    $this->card->update(['card_type' => DiscountCard::TYPE_DIRECT]);
+    openBillWithCard($this);
+
+    $this->postJson("/api/tables/{$this->table->id}/close", ['payment_method' => 'cash', 'balance_amount' => 5])
+        ->assertStatus(422);
+    expect($this->table->fresh()->isVacant())->toBeFalse();
+});
+
+it('registers a direct-discount card', function () {
+    Sanctum::actingAs($this->owner, ['*']);
+
+    $this->postJson('/api/discount-cards', [
+        'customer_phone' => '+4915177777777', 'customer_name' => 'Direct', 'card_type' => 'direct',
+        'delivery_channel' => 'sms', 'discount_percentage' => 10,
+    ])->assertCreated()->assertJsonPath('card_type', 'direct');
+
+    $this->postJson('/api/discount-cards', [
+        'customer_phone' => '+4915188888888', 'customer_name' => 'Default',
+        'delivery_channel' => 'sms', 'discount_percentage' => 10,
+    ])->assertCreated()->assertJsonPath('card_type', 'bonus');
 });

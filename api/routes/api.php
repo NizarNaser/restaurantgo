@@ -239,8 +239,12 @@ Route::middleware(['auth:sanctum', 'identify.tenant', 'check.subscription'])->gr
     // a table's order is open to the floor staff (waiter/bartender/admin).
     // The card's percentage is credited to its balance when the bill is
     // paid, and settling a bill from the balance happens in tables/close.
+    // A card is saved as a draft and only texted to the customer on
+    // confirm; resend is for a failed attempt (rate-limited per phone/staff).
     Route::middleware('permission:manage discount cards')->group(function () {
+        Route::get('/discount-cards/options', [\App\Http\Controllers\Tenant\DiscountCardController::class, 'options']);
         Route::apiResource('/discount-cards', \App\Http\Controllers\Tenant\DiscountCardController::class)->except(['show']);
+        Route::post('/discount-cards/{discountCard}/confirm', [\App\Http\Controllers\Tenant\DiscountCardController::class, 'confirm']);
         Route::post('/discount-cards/{discountCard}/resend', [\App\Http\Controllers\Tenant\DiscountCardController::class, 'resend']);
     });
     Route::middleware('permission:use discount cards')->group(function () {

@@ -71,6 +71,10 @@ return [
 
     'public_url' => env('APP_PUBLIC_URL', env('APP_URL', 'http://localhost')),
 
+    // Origin of the short links texted to customers (`<base_url>/c/<token>`,
+    // a discount card's page). Must be a host that routes /c/* to this API.
+    'base_url' => env('APP_BASE_URL', env('APP_URL', 'http://localhost')),
+
     /*
     |--------------------------------------------------------------------------
     | Reserved Subdomains

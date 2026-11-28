@@ -28,6 +28,8 @@ export interface DiscountCardRecord {
   customer_phone?: string | null;
   discount_percentage: string;
   accumulated_balance: string;
+  /** bonus: the percentage is credited to the balance; direct: it's taken off the bill. */
+  card_type?: 'bonus' | 'direct';
 }
 
 export interface InvoiceRecord {
