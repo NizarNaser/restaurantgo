@@ -8,7 +8,10 @@ use App\Models\Order;
 use Illuminate\Http\Request;
 
 /**
- * Settles a discount card when a table's bill is paid:
+ * Settles a discount card when a table's bill is paid.
+ *
+ * A "direct" card simply takes its percentage off the bill — no balance is
+ * earned or spent. A "bonus" card:
  *
  *  1. The customer chooses how much of the bill to pay from the card's
  *     balance; the rest is paid in cash or by bank card. Paying the WHOLE
@@ -24,7 +27,7 @@ class DiscountCardSettlementService
     public function __construct(private readonly StaffAccessService $staffAccess) {}
 
     /**
-     * @return array{redeemed: float, earned: float}
+     * @return array{type: string|null, discounted: float, redeemed: float, earned: float}
      */
     public function settle(Order $order, float $balanceAmount, Request $request): array
     {
@@ -32,7 +35,13 @@ class DiscountCardSettlementService
         if (! $card || ! $card->is_active) {
             abort_if($balanceAmount > 0, 422, 'This order has no active discount card to pay from.');
 
-            return ['redeemed' => 0.0, 'earned' => 0.0];
+            return ['type' => null, 'discounted' => 0.0, 'redeemed' => 0.0, 'earned' => 0.0];
+        }
+
+        if ($card->isDirect()) {
+            abort_if($balanceAmount > 0, 422, 'This card gives a direct discount and has no balance to pay from.');
+
+            return ['type' => DiscountCard::TYPE_DIRECT, 'discounted' => $this->applyDirect($order, $card, $request), 'redeemed' => 0.0, 'earned' => 0.0];
         }
 
         $currency = $order->currency;
@@ -96,6 +105,38 @@ class DiscountCardSettlementService
             ]);
         }
 
-        return ['redeemed' => $balanceAmount, 'earned' => $earned];
+        return ['type' => DiscountCard::TYPE_BONUS, 'discounted' => 0.0, 'redeemed' => $balanceAmount, 'earned' => $earned];
+    }
+
+    /** Takes the card's percentage off the bill (before tax/service charge, like any discount). */
+    private function applyDirect(Order $order, DiscountCard $card, Request $request): float
+    {
+        $currency = $order->currency;
+        $orderTotal = (float) $order->total;
+        $discount = min($orderTotal, Currency::round($orderTotal * ((float) $card->discount_percentage) / 100, $currency));
+
+        if ($discount <= 0) {
+            return 0.0;
+        }
+
+        $order->update([
+            'discount_amount' => (float) $order->discount_amount + $discount,
+            'total' => Currency::round($orderTotal - $discount, $currency),
+        ]);
+
+        DiscountApplication::create([
+            'tenant_id' => $order->tenant_id,
+            'order_id' => $order->id,
+            'discount_card_id' => $card->id,
+            'requested_by_user_id' => $request->user()?->id,
+            'mode' => DiscountApplication::MODE_DEDUCT,
+            'discount_percentage' => $card->discount_percentage,
+            'amount' => $discount,
+            'status' => DiscountApplication::STATUS_APPROVED,
+            'approved_by_user_id' => $request->user()?->id,
+            'approved_at' => now(),
+        ]);
+
+        return $discount;
     }
 }

@@ -66,13 +66,16 @@ return [
         'model' => env('OPENAI_MODEL', 'gpt-4o-mini'),
     ],
 
-    // Customer-facing text messages (discount card delivery). `log` only
-    // writes the message to the log; `twilio` sends it for real.
+    // Customer-facing text messages (discount card links). SMS_MODE=dev
+    // (the default) only writes the message to the log; SMS_MODE=live sends
+    // through a Twilio Messaging Service (Alphanumeric Sender ID).
     'sms' => [
-        'driver'       => env('SMS_DRIVER', 'log'),
-        'twilio_sid'   => env('TWILIO_SID'),
-        'twilio_token' => env('TWILIO_AUTH_TOKEN'),
-        'twilio_from'  => env('TWILIO_FROM'),
+        'mode'                         => env('SMS_MODE', 'dev'),
+        'twilio_account_sid'           => env('TWILIO_ACCOUNT_SID'),
+        'twilio_auth_token'            => env('TWILIO_AUTH_TOKEN'),
+        'twilio_messaging_service_sid' => env('TWILIO_MESSAGING_SERVICE_SID'),
+        'per_phone_per_hour'           => (int) env('SMS_LIMIT_PER_PHONE_PER_HOUR', 2),
+        'per_staff_per_day'            => (int) env('SMS_LIMIT_PER_STAFF_PER_DAY', 30),
     ],
 
 ];

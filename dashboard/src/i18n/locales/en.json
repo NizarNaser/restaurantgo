@@ -266,7 +266,9 @@
     "confirmPaidFromBalance": "Confirm (paid from balance)",
     "approveFullBalance": "Approve paying the whole bill from the balance",
     "balanceTooHigh": "The amount is higher than the card balance or the bill.",
-    "earnedAfterPayment": "{{percent}}% of the amount paid will be added to the card balance."
+    "earnedAfterPayment": "{{percent}}% of the amount paid will be added to the card balance.",
+    "directCardOnBill": "{{name}} — {{percent}}% direct discount at payment",
+    "directDiscountAtPayment": "{{percent}}% direct discount: -{{amount}} {{currency}}"
   },
   "common": {
     "previous": "Previous",
@@ -415,7 +417,24 @@
     "savedButNotSent": "The card was saved, but sending it failed: {{error}}",
     "showBarcode": "Show barcode",
     "barcodeTitle": "{{name}} — card barcode",
-    "openCardPage": "Open the customer card page"
+    "openCardPage": "Open the customer card page",
+    "saveDraft": "Save draft & review",
+    "reviewTitle": "Review the card before sending",
+    "reviewHint": "The card is saved as a draft and nothing has been sent to the customer yet. Check the details, then press “Confirm & send”.",
+    "keepDraft": "Keep as draft",
+    "draft": "Draft",
+    "confirmCard": "Confirm & send",
+    "country": "Phone number country",
+    "countryHint": "Only used when the number is written without a country code (+)",
+    "messageLanguage": "Message language",
+    "languageDefault": "Restaurant default language",
+    "lastSmsFailed": "Last attempt failed: {{error}}",
+    "alreadyConfirmed": "This card was already confirmed — nothing new was sent.",
+    "cardType": "Card type",
+    "typeBonus": "Bonus (balance)",
+    "typeBonusHint": "The percentage of every bill is added to the customer's balance",
+    "typeDirect": "Direct discount",
+    "typeDirectHint": "The percentage is taken straight off the bill — no balance"
   },
   "salesDashboard": {
     "title": "Sales Dashboard",

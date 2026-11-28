@@ -410,7 +410,7 @@ export default function TableOrderPage() {
     try {
       await api.post(`/tables/${tableId}/close`, {
         ...(paymentMethod ? { payment_method: paymentMethod } : {}),
-        ...(attachedCard && balanceToUse > 0 ? { balance_amount: balanceToUse } : {}),
+        ...(attachedCard && !isDirectCard && balanceToUse > 0 ? { balance_amount: balanceToUse } : {}),
         ...(approval ?? {}),
       });
       navigate('/halls');
@@ -425,12 +425,17 @@ export default function TableOrderPage() {
   // works like a discount), so the remainder is re-taxed the same way the
   // invoice is.
   const billBeforeTax = order ? parseFloat(order.total) : 0;
-  const cardBalance = attachedCard ? parseFloat(attachedCard.accumulated_balance) : 0;
-  const balanceToUse = Math.max(0, parseFloat(balanceAmount) || 0);
+  // A direct card has no balance: its percentage is simply taken off the bill.
+  const isDirectCard = attachedCard?.card_type === 'direct';
+  const directDiscount = isDirectCard && attachedCard
+    ? Math.min(billBeforeTax, Math.round(billBeforeTax * parseFloat(attachedCard.discount_percentage)) / 100)
+    : 0;
+  const cardBalance = attachedCard && !isDirectCard ? parseFloat(attachedCard.accumulated_balance) : 0;
+  const balanceToUse = isDirectCard ? 0 : Math.max(0, parseFloat(balanceAmount) || 0);
   const balanceInvalid = balanceToUse > cardBalance + 1e-9 || balanceToUse > billBeforeTax + 1e-9;
   const balanceCoversAll = balanceToUse > 0 && balanceToUse >= billBeforeTax - 1e-9;
   const surchargeRate = ((invoice?.order.tax_rate ?? 0) + (invoice?.order.service_charge_rate ?? 0)) / 100;
-  const remainingToPay = Math.max(0, billBeforeTax - balanceToUse) * (1 + surchargeRate);
+  const remainingToPay = Math.max(0, billBeforeTax - balanceToUse - directDiscount) * (1 + surchargeRate);
 
   const handleApproveFullBalance = async (credential: { password?: string; access_code?: string }) => {
     setShowFullBalanceApproval(false);
@@ -616,7 +621,15 @@ export default function TableOrderPage() {
       <Modal isOpen={showPaymentChoice} onClose={() => setShowPaymentChoice(false)} title={t('tableOrder.paymentMethodTitle')}>
         <div className="space-y-4">
           <p className="text-sm text-gray-500">{t('tableOrder.closeConfirm')}</p>
-          {attachedCard && order && (
+          {attachedCard && order && isDirectCard && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 space-y-1">
+              <p className="text-sm text-emerald-800">
+                {t('tableOrder.directDiscountAtPayment', { percent: parseFloat(attachedCard.discount_percentage), amount: directDiscount.toFixed(2), currency: order.currency })}
+              </p>
+              <p className="text-sm font-semibold text-gray-900">{t('tableOrder.remainingToPay', { amount: remainingToPay.toFixed(2), currency: order.currency })}</p>
+            </div>
+          )}
+          {attachedCard && order && !isDirectCard && (
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 space-y-2">
               <label className="block text-sm font-medium text-gray-800">{t('tableOrder.payFromBalance')}</label>
               <input
