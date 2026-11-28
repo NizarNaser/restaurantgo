@@ -1,24 +1,21 @@
-import { Loader2, Minus, Plus, Printer, CheckCircle2, ArrowRightLeft, Percent } from 'lucide-react';
+import { Loader2, Minus, Plus, Printer, CheckCircle2, ArrowRightLeft, Percent, Camera, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { CartLine, DiscountApplicationRecord, DiscountCardRecord, InvoiceRecord, OrderRecord } from '../types/pos';
+import type { CartLine, DiscountCardRecord, InvoiceRecord, OrderRecord } from '../types/pos';
 
 interface DiscountUiState {
   hasPermission: boolean;
-  pendingApplication: DiscountApplicationRecord | null;
+  /** The customer's card scanned onto this bill, if any. */
+  card: DiscountCardRecord | null;
   showLookup: boolean;
   onToggleLookup: () => void;
-  cardNumber: string;
-  onCardNumberChange: (value: string) => void;
-  onLookupCard: () => void;
-  lookingUp: boolean;
+  code: string;
+  onCodeChange: (value: string) => void;
+  /** Submits the typed code — also what a handheld barcode scanner triggers (it "types" the code then Enter). */
+  onSubmitCode: () => void;
+  onOpenCamera: () => void;
+  busy: boolean;
   error: string;
-  lookedUpCard: DiscountCardRecord | null;
-  mode: 'deduct' | 'accumulate';
-  onModeChange: (mode: 'deduct' | 'accumulate') => void;
-  onRequestDiscount: () => void;
-  requesting: boolean;
-  onApproveClick: () => void;
-  onReject: () => void;
+  onRemoveCard: () => void;
 }
 
 export default function InvoicePanel({
@@ -138,44 +135,48 @@ export default function InvoicePanel({
 
         {printNotice && <p className="text-xs text-amber-600">{printNotice}</p>}
 
-        {canEdit && order.items.length > 0 && (
+        {canEdit && order.items.length > 0 && discount.hasPermission && (
           <div>
-            {discountAmount > 0 ? (
-              <p className="text-xs text-emerald-700 flex items-center gap-1.5">
-                <Percent size={12} /> {t('tableOrder.discountApplied', { amount: discountAmount.toFixed(2), currency })}
-              </p>
-            ) : !discount.hasPermission ? null : discount.pendingApplication ? (
-              <div className="flex items-center gap-2 bg-amber-50 text-amber-700 text-xs px-3 py-2 rounded-lg">
-                <span className="flex-1">{t('tableOrder.discountAwaitingApproval', { amount: parseFloat(discount.pendingApplication.amount).toFixed(2), currency })}</span>
-                <button type="button" onClick={discount.onApproveClick} className="font-semibold hover:underline">{t('hr.approve')}</button>
-                <button type="button" onClick={discount.onReject} className="text-gray-400 hover:text-red-500">{t('tableOrder.reject')}</button>
+            {discount.card ? (
+              <div className="flex items-center gap-2 bg-emerald-50 text-emerald-700 text-xs px-3 py-2 rounded-lg">
+                <Percent size={12} className="shrink-0" />
+                <span className="flex-1">
+                  {t('tableOrder.cardOnBill', {
+                    name: discount.card.customer_name,
+                    percent: parseFloat(discount.card.discount_percentage),
+                    balance: parseFloat(discount.card.accumulated_balance).toFixed(2),
+                    currency,
+                  })}
+                </span>
+                <button type="button" onClick={discount.onRemoveCard} disabled={discount.busy} className="text-gray-400 hover:text-red-500" aria-label={t('tableOrder.removeCard')}>
+                  <X size={14} />
+                </button>
               </div>
             ) : discount.showLookup ? (
-              <div className="border border-gray-200 rounded-lg p-3 space-y-2">
+              <form
+                className="border border-gray-200 rounded-lg p-3 space-y-2"
+                onSubmit={(e) => { e.preventDefault(); discount.onSubmitCode(); }}
+              >
                 <div className="flex gap-2">
                   <input
-                    type="text" placeholder={t('discountCards.cardNumberPlaceholder')} className="input text-sm flex-1"
-                    value={discount.cardNumber} onChange={(e) => discount.onCardNumberChange(e.target.value)}
+                    type="text" autoFocus placeholder={t('tableOrder.cardCodePlaceholder')} className="input text-sm flex-1 min-w-0"
+                    value={discount.code} onChange={(e) => discount.onCodeChange(e.target.value)}
                   />
-                  <button type="button" onClick={discount.onLookupCard} disabled={discount.lookingUp} className="btn btn-secondary border border-gray-200 text-sm">
-                    {discount.lookingUp ? <Loader2 size={14} className="animate-spin" /> : t('tableOrder.lookUp')}
+                  <button type="submit" disabled={discount.busy} className="btn btn-secondary border border-gray-200 text-sm">
+                    {discount.busy ? <Loader2 size={14} className="animate-spin" /> : t('tableOrder.lookUp')}
+                  </button>
+                  <button type="button" onClick={discount.onOpenCamera} className="btn btn-secondary border border-gray-200 text-sm" aria-label={t('tableOrder.scanWithCamera')}>
+                    <Camera size={14} />
                   </button>
                 </div>
                 {discount.error && <p className="text-xs text-red-500">{discount.error}</p>}
-                {discount.lookedUpCard && (
-                  <div className="text-sm space-y-2">
-                    <p className="text-gray-700">{t('tableOrder.cardOffLine', { name: discount.lookedUpCard.customer_name, percent: parseFloat(discount.lookedUpCard.discount_percentage) })}</p>
-                    <select className="input text-sm w-full bg-white" value={discount.mode} onChange={(e) => discount.onModeChange(e.target.value as 'deduct' | 'accumulate')}>
-                      <option value="deduct">{t('tableOrder.deductFromInvoice')}</option>
-                      <option value="accumulate">{t('tableOrder.accumulateCredit')}</option>
-                    </select>
-                    <button type="button" onClick={discount.onRequestDiscount} disabled={discount.requesting} className="btn btn-primary text-sm w-full flex items-center justify-center gap-2">
-                      {discount.requesting ? <Loader2 size={14} className="animate-spin" /> : t('tableOrder.requestDiscount')}
-                    </button>
-                  </div>
-                )}
-              </div>
+              </form>
             ) : null}
+            {discountAmount > 0 && (
+              <p className="text-xs text-emerald-700 flex items-center gap-1.5 mt-2">
+                <Percent size={12} /> {t('tableOrder.discountApplied', { amount: discountAmount.toFixed(2), currency })}
+              </p>
+            )}
           </div>
         )}
 
@@ -231,9 +232,9 @@ export default function InvoicePanel({
 
         {canEdit && (
           <div className="flex gap-2 pt-1">
-            {discount.hasPermission && order.items.length > 0 && !discount.pendingApplication && discountAmount === 0 && (
+            {discount.hasPermission && order.items.length > 0 && !discount.card && !discount.showLookup && (
               <button type="button" onClick={discount.onToggleLookup} className="btn btn-outline text-sm flex-1 flex items-center justify-center gap-1.5">
-                <Percent size={14} /> {t('tableOrder.applyDiscountCard')}
+                <Percent size={14} /> {t('tableOrder.scanDiscountCard')}
               </button>
             )}
             {hasTransferPermission && (

@@ -234,17 +234,19 @@ Route::middleware(['auth:sanctum', 'identify.tenant', 'check.subscription'])->gr
         Route::delete('/orders/{order}', [\App\Http\Controllers\Tenant\OrderController::class, 'destroy']);
     });
 
-    // Customer discount/loyalty cards — registering a card, looking one up,
-    // and requesting/rejecting/redeeming a discount are ALL admin/owner-only;
-    // regular staff have no discount permission at all. Approving still goes
-    // through the same credential check as a second confirmation.
+    // Customer discount/loyalty cards. Registering/editing a card (and
+    // re-sending its barcode) is admin/manager-only; scanning a card onto
+    // a table's order is open to the floor staff (waiter/bartender/admin).
+    // The card's percentage is credited to its balance when the bill is
+    // paid, and settling a bill from the balance happens in tables/close.
     Route::middleware('permission:manage discount cards')->group(function () {
         Route::apiResource('/discount-cards', \App\Http\Controllers\Tenant\DiscountCardController::class)->except(['show']);
+        Route::post('/discount-cards/{discountCard}/resend', [\App\Http\Controllers\Tenant\DiscountCardController::class, 'resend']);
+    });
+    Route::middleware('permission:use discount cards')->group(function () {
         Route::get('/discount-cards/lookup', [\App\Http\Controllers\Tenant\DiscountCardController::class, 'lookup']);
-        Route::post('/orders/{order}/discount-requests', [\App\Http\Controllers\Tenant\DiscountApplicationController::class, 'store']);
-        Route::post('/discount-requests/{discountApplication}/approve', [\App\Http\Controllers\Tenant\DiscountApplicationController::class, 'approve']);
-        Route::post('/discount-requests/{discountApplication}/reject', [\App\Http\Controllers\Tenant\DiscountApplicationController::class, 'reject']);
-        Route::post('/orders/{order}/redeem-card-balance', [\App\Http\Controllers\Tenant\DiscountApplicationController::class, 'redeem']);
+        Route::post('/orders/{order}/discount-card', [\App\Http\Controllers\Tenant\DiscountApplicationController::class, 'attach']);
+        Route::delete('/orders/{order}/discount-card', [\App\Http\Controllers\Tenant\DiscountApplicationController::class, 'detach']);
     });
 
     // Shift open/close — any authenticated staff member can check whether one

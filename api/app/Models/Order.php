@@ -33,7 +33,7 @@ class Order extends Model
         'status', 'notes', 'subtotal', 'total', 'currency', 'tracking_code',
         'payment_status', 'payment_method', 'stripe_checkout_session_id', 'stripe_payment_intent_id',
         'platform_fee_amount', 'paid_at', 'stock_deducted_at', 'shift_id',
-        'discount_card_id', 'discount_amount',
+        'discount_card_id', 'discount_amount', 'balance_paid_amount',
         'delivery_address_line', 'delivery_city', 'delivery_instructions',
     ];
 
@@ -42,6 +42,7 @@ class Order extends Model
         'total'               => 'decimal:3',
         'platform_fee_amount' => 'decimal:3',
         'discount_amount'     => 'decimal:3',
+        'balance_paid_amount' => 'decimal:3',
         'paid_at'             => 'datetime',
         'stock_deducted_at'   => 'datetime',
     ];

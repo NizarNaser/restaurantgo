@@ -36,6 +36,8 @@ class RolesPermissionsSeeder extends Seeder
             'manage shifts',
             // Customer loyalty/discount cards
             'manage discount cards',
+            // Scanning a customer's card onto a table's bill (floor staff)
+            'use discount cards',
             // Live kitchen/bar order screens
             'use kitchen display',
             // Platform (company-side) permissions — held by super admin / internal staff accounts.
@@ -59,7 +61,7 @@ class RolesPermissionsSeeder extends Seeder
         $owner->syncPermissions([
             'manage tenants', 'manage users', 'manage plans', 'manage menus', 'manage orders', 'view reports',
             'manage tables', 'manage halls', 'transfer tables', 'manage inventory',
-            'delete orders', 'delete invoices', 'manage shifts', 'manage discount cards', 'use kitchen display',
+            'delete orders', 'delete invoices', 'manage shifts', 'manage discount cards', 'use discount cards', 'use kitchen display',
         ]);
 
         // Manager role – limited permissions, but still full floor/staff control
@@ -69,7 +71,7 @@ class RolesPermissionsSeeder extends Seeder
             'manage orders',
             'view reports',
             'manage users', 'manage tables', 'manage halls', 'transfer tables', 'manage inventory',
-            'delete orders', 'manage shifts', 'manage discount cards', 'use kitchen display',
+            'delete orders', 'manage shifts', 'manage discount cards', 'use discount cards', 'use kitchen display',
         ]);
 
         // Staff role – customer-facing floor staff take and progress orders,
@@ -77,12 +79,12 @@ class RolesPermissionsSeeder extends Seeder
         $staff = Role::firstOrCreate(['name' => 'staff']);
         $staff->syncPermissions(['manage orders', 'use kitchen display']);
 
-        // Waiter / bartender – can open/manage dine-in tables, nothing else.
+        // Waiter / bartender – can open/manage dine-in tables and scan discount cards.
         $waiter = Role::firstOrCreate(['name' => 'waiter']);
-        $waiter->syncPermissions(['manage tables', 'use kitchen display']);
+        $waiter->syncPermissions(['manage tables', 'use discount cards', 'use kitchen display']);
 
         $bartender = Role::firstOrCreate(['name' => 'bartender']);
-        $bartender->syncPermissions(['manage tables', 'use kitchen display']);
+        $bartender->syncPermissions(['manage tables', 'use discount cards', 'use kitchen display']);
 
         // Kitchen display – a dedicated kiosk login for a screen mounted in
         // the kitchen/bar: only ever sees the KDS screen, never the admin

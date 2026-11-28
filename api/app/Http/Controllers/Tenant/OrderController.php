@@ -186,6 +186,7 @@ class OrderController extends Controller
                 'status'          => $order->status,
                 'subtotal'        => $order->subtotal,
                 'discount_amount' => $order->discount_amount,
+                'balance_paid_amount' => $order->balance_paid_amount,
                 'total'           => $order->total,
                 'tax_rate'    => $taxRate,
                 'tax_amount'  => $taxAmount,

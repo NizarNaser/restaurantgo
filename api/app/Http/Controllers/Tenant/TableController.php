@@ -7,6 +7,7 @@ use App\Models\Hall;
 use App\Models\Order;
 use App\Models\Table;
 use App\Services\AuditService;
+use App\Services\DiscountCardSettlementService;
 use App\Services\OrderCompletionService;
 use App\Services\StaffAccessService;
 use Illuminate\Http\JsonResponse;
@@ -21,6 +22,7 @@ class TableController extends Controller
         private readonly AuditService $audit,
         private readonly OrderCompletionService $orderCompletion,
         private readonly StaffAccessService $staffAccess,
+        private readonly DiscountCardSettlementService $discountSettlement,
     ) {
     }
 
@@ -133,8 +135,13 @@ class TableController extends Controller
 
         // Optional so an older POS build that doesn't send it can still
         // close tables — the method is then simply not recorded.
+        // balance_amount: how much of the bill the customer pays from their
+        // discount card's balance (the rest is payment_method). Paying all
+        // of it from the balance also needs password/access_code from an
+        // owner/manager — see DiscountCardSettlementService.
         $data = $request->validate([
             'payment_method' => ['nullable', Rule::in([Order::PAYMENT_METHOD_CASH, Order::PAYMENT_METHOD_CARD])],
+            'balance_amount' => ['nullable', 'numeric', 'min:0'],
         ]);
         abort_if($table->isVacant(), 422, 'This table is already vacant.');
 
@@ -148,12 +155,22 @@ class TableController extends Controller
         abort_if(! $order, 422, 'This table has no open order to close.');
         abort_unless($table->canBeManagedBy(auth()->user()), 403, 'This table is locked to another staff member.');
 
-        DB::transaction(function () use ($table, $order, $data) {
+        $settlement = DB::transaction(function () use ($table, $order, $data, $request) {
+            $settlement = null;
+
             if ($order->items_count > 0) {
+                if ($order->discount_card_id) {
+                    $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+                    $settlement = $this->discountSettlement->settle($order, (float) ($data['balance_amount'] ?? 0), $request);
+                } else {
+                    abort_if(((float) ($data['balance_amount'] ?? 0)) > 0, 422, 'Scan a discount card before paying from its balance.');
+                }
+
                 $order->update([
                     'status'         => 'completed',
                     'payment_status' => Order::PAYMENT_STATUS_PAID,
-                    'payment_method' => $data['payment_method'] ?? null,
+                    // Nothing left to collect when the balance covered it all.
+                    'payment_method' => (float) $order->total > 0 ? ($data['payment_method'] ?? null) : null,
                     'paid_at'        => now(),
                 ]);
                 $this->orderCompletion->complete($order);
@@ -166,11 +183,17 @@ class TableController extends Controller
                 'opened_by_user_id' => null,
                 'opened_at'         => null,
             ]);
+
+            return $settlement;
         });
 
-        $this->audit->log('table.closed', $table, ['order_id' => $order->id]);
+        $this->audit->log('table.closed', $table, ['order_id' => $order->id, 'discount_card' => $settlement]);
 
-        return response()->json(['table' => $table->fresh(), 'order' => Order::withDisplayItems($order->fresh()->load('items'))]);
+        return response()->json([
+            'table'         => $table->fresh(),
+            'order'         => Order::withDisplayItems($order->fresh()->load('items')),
+            'discount_card' => $settlement,
+        ]);
     }
 
     /**
@@ -186,7 +209,7 @@ class TableController extends Controller
         $order = Order::where('tenant_id', app('tenant')->id)
             ->where('table_id', $table->id)
             ->whereNotIn('status', ['completed', 'cancelled'])
-            ->with('items')
+            ->with(['items', 'discountCard'])
             ->latest()
             ->first();
 
