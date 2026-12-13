@@ -5,12 +5,12 @@ import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import Reveal from '../components/Reveal';
 
-// TODO: استبدل هذه القيم بروابط/رقم التواصل الفعلية الخاصة بالمطعم/المنصة.
+// Platform contact channels (WhatsApp and Telegram share one number).
 const SOCIAL_LINKS = [
-  { key: 'whatsapp', href: 'https://wa.me/966500000000', icon: WhatsAppIcon, color: '#25D366' },
-  { key: 'facebook', href: 'https://facebook.com/restoatlas', icon: FacebookIcon, color: '#1877F2' },
-  { key: 'instagram', href: 'https://instagram.com/restoatlas', icon: InstagramIcon, color: '#E4405F' },
-  { key: 'telegram', href: 'https://t.me/restoatlas', icon: TelegramIcon, color: '#26A5E4' },
+  { key: 'whatsapp', href: 'https://wa.me/491719481424', icon: WhatsAppIcon, color: '#25D366' },
+  { key: 'facebook', href: 'https://www.facebook.com/woodenartcomua/', icon: FacebookIcon, color: '#1877F2' },
+  { key: 'instagram', href: 'https://www.instagram.com/nizarnaser17/', icon: InstagramIcon, color: '#E4405F' },
+  { key: 'telegram', href: 'https://t.me/+491719481424', icon: TelegramIcon, color: '#26A5E4' },
 ];
 
 function WhatsAppIcon({ size = 22 }: { size?: number }) {
