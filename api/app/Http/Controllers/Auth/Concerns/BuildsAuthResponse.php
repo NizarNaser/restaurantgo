@@ -14,11 +14,11 @@ trait BuildsAuthResponse
 {
     private function issueAuthResponse(User $user): JsonResponse
     {
-        $token = $user->createToken('auth_token', $this->getAbilities($user))->plainTextToken;
+        $token = $user->issueApiToken('auth_token', $this->getAbilities($user));
 
         return response()->json([
-            'token'  => $token,
-            'user'   => $this->userPayload($user),
+            'token' => $token,
+            'user' => $this->userPayload($user),
             'tenant' => $user->tenant?->only('id', 'name', 'subdomain', 'custom_domain', 'status', 'default_locale', 'default_currency'),
         ]);
     }
@@ -26,15 +26,15 @@ trait BuildsAuthResponse
     private function userPayload(User $user): array
     {
         return [
-            'id'          => $user->id,
-            'name'        => $user->name,
-            'email'       => $user->email,
-            'avatar'      => $user->avatar,
-            'locale'      => $user->locale,
-            'timezone'    => $user->timezone,
-            'roles'       => $user->getRoleNames(),
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'avatar' => $user->avatar,
+            'locale' => $user->locale,
+            'timezone' => $user->timezone,
+            'roles' => $user->getRoleNames(),
             'permissions' => $user->getAllPermissions()->pluck('name'),
-            'tenant_id'   => $user->tenant_id,
+            'tenant_id' => $user->tenant_id,
         ];
     }
 

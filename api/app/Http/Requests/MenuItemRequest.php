@@ -29,6 +29,8 @@ class MenuItemRequest extends FormRequest
             'seo_og_image' => ['nullable', 'string', 'max:2048'],
             'translations' => ['array'],
             'prices' => ['array'],
+            'images' => ['nullable', 'array', 'max:10'],
+            'images.*' => ['file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'translations.*.locale' => ['required', 'string'],
             'translations.*.name' => ['required', 'string'],
             'translations.*.description' => ['nullable', 'string'],

@@ -95,7 +95,7 @@ class RegisterController extends Controller
 
             $user->notify(new WelcomeTenant($tenant));
 
-            $token = $user->createToken('auth_token')->plainTextToken;
+            $token = $user->issueApiToken('auth_token');
 
             return response()->json([
                 'message' => $isFree

@@ -123,12 +123,22 @@ Route::post('/webhooks/stripe', [WebhookController::class, 'handle']);
 Route::middleware(['auth:sanctum', 'identify.tenant', 'check.subscription'])->group(function () {
 
     // Dashboard
-    Route::get('/dashboard/stats', [DashboardController::class, 'stats']);
+    // Includes salary totals — owner/manager only.
+    Route::get('/dashboard/stats', [DashboardController::class, 'stats'])->middleware('role:owner|manager');
 
     // Menu & Categories
     Route::prefix('/menu')->group(function () {
-        Route::apiResource('/categories', MenuCategoryController::class);
-        Route::apiResource('/items', MenuItemController::class);
+        // Reading the menu is open to all restaurant staff (waiters take
+        // orders from it); every change needs `manage menus`.
+        Route::get('/categories', [MenuCategoryController::class, 'index']);
+        Route::get('/categories/{category}', [MenuCategoryController::class, 'show']);
+        Route::get('/items', [MenuItemController::class, 'index']);
+        Route::get('/items/{item}', [MenuItemController::class, 'show']);
+    });
+
+    Route::prefix('/menu')->middleware('permission:manage menus')->group(function () {
+        Route::apiResource('/categories', MenuCategoryController::class)->except(['index', 'show']);
+        Route::apiResource('/items', MenuItemController::class)->except(['index', 'show']);
         Route::post('/items/{menuItem}/media', [MenuItemController::class, 'uploadMedia']);
         Route::post('/items/{menuItem}/translations', [MenuItemController::class, 'syncTranslations']);
         Route::put('/items/{menuItem}/prices', [MenuItemController::class, 'syncPrices']);
@@ -136,8 +146,8 @@ Route::middleware(['auth:sanctum', 'identify.tenant', 'check.subscription'])->gr
         Route::post('/categories/translate', [MenuCategoryController::class, 'autoTranslate'])->middleware('throttle:assistant');
 
         // Recipe/BOM card — which ingredients/semi-finished goods prepare this item.
-        Route::get('/items/{item}/recipe', [MenuItemController::class, 'showRecipe'])->middleware('permission:manage menus');
-        Route::put('/items/{item}/recipe', [MenuItemController::class, 'syncRecipe'])->middleware('permission:manage menus');
+        Route::get('/items/{item}/recipe', [MenuItemController::class, 'showRecipe']);
+        Route::put('/items/{item}/recipe', [MenuItemController::class, 'syncRecipe']);
     });
 
     // Warehouse: raw ingredients, semi-finished (manufactured) goods, their
@@ -154,30 +164,36 @@ Route::middleware(['auth:sanctum', 'identify.tenant', 'check.subscription'])->gr
         Route::get('/stock-movements', [StockMovementController::class, 'index']);
     });
 
-    // Articles / Blog
-    Route::apiResource('/articles', ArticleController::class);
-    Route::post('/articles/{article}/publish', [ArticleController::class, 'publish']);
-    Route::post('/articles/{article}/unpublish', [ArticleController::class, 'unpublish']);
-    Route::post('/articles/{article}/featured-image', [ArticleController::class, 'uploadFeaturedImage']);
-    Route::post('/articles/content-image', [ArticleController::class, 'uploadContentImage']);
-    Route::post('/articles/translate', [ArticleController::class, 'autoTranslate'])->middleware('throttle:assistant');
+    // Blog and content translation — owner/manager (`manage menus`).
+    Route::middleware('permission:manage menus')->group(function () {
+        // Articles / Blog
+        Route::apiResource('/articles', ArticleController::class);
+        Route::post('/articles/{article}/publish', [ArticleController::class, 'publish']);
+        Route::post('/articles/{article}/unpublish', [ArticleController::class, 'unpublish']);
+        Route::post('/articles/{article}/featured-image', [ArticleController::class, 'uploadFeaturedImage']);
+        Route::post('/articles/content-image', [ArticleController::class, 'uploadContentImage']);
+        Route::post('/articles/translate', [ArticleController::class, 'autoTranslate'])->middleware('throttle:assistant');
 
-    // Translations — how complete each supported language is across the
-    // menu/blog, AI-translating a whole new language at once, and marking a
-    // machine translation as reviewed.
-    Route::prefix('/translations')->group(function () {
-        Route::get('/summary', [TranslationController::class, 'summary']);
-        Route::post('/bulk', [TranslationController::class, 'bulkTranslate'])->middleware('throttle:assistant');
-        Route::post('/mark-reviewed', [TranslationController::class, 'markReviewed']);
+        // Translations — how complete each supported language is across the
+        // menu/blog, AI-translating a whole new language at once, and marking a
+        // machine translation as reviewed.
+        Route::prefix('/translations')->group(function () {
+            Route::get('/summary', [TranslationController::class, 'summary']);
+            Route::post('/bulk', [TranslationController::class, 'bulkTranslate'])->middleware('throttle:assistant');
+            Route::post('/mark-reviewed', [TranslationController::class, 'markReviewed']);
+        });
     });
 
-    // HR: Attendance
-    Route::get('/attendance', [AttendanceController::class, 'index']);
-    Route::post('/attendance/checkin', [AttendanceController::class, 'checkin']);
-    Route::post('/attendance/checkout', [AttendanceController::class, 'checkout']);
+    // HR, payroll, finance and restaurant settings — owner/manager only.
+    Route::middleware('role:owner|manager')->group(function () {
+        // HR: Attendance
+        Route::get('/attendance', [AttendanceController::class, 'index']);
+        Route::post('/attendance/checkin', [AttendanceController::class, 'checkin']);
+        Route::post('/attendance/checkout', [AttendanceController::class, 'checkout']);
 
-    // HR: Employees
-    Route::apiResource('/employees', EmployeeController::class);
+        // HR: Employees
+        Route::apiResource('/employees', EmployeeController::class);
+    });
 
     // Staff login accounts (name/role/branch) — distinct from the Employee
     // payroll record above; this is who can log in and what they can do.
@@ -289,19 +305,23 @@ Route::middleware(['auth:sanctum', 'identify.tenant', 'check.subscription'])->gr
     });
 
     // HR: Payroll
-    Route::get('/payroll', [PayrollController::class, 'index']);
-    Route::post('/payroll/run', [PayrollController::class, 'store']);
-    Route::get('/payroll/{payrollRun}', [PayrollController::class, 'show']);
-    Route::post('/payroll/{payrollRun}/approve', [PayrollController::class, 'approve']);
-    Route::post('/payroll/{payrollRun}/pay', [PayrollController::class, 'pay']);
-    Route::get('/payroll/{payrollRun}/export/pdf', [PayrollController::class, 'exportPdf']);
+    Route::middleware('role:owner|manager')->group(function () {
+        Route::get('/payroll', [PayrollController::class, 'index']);
+        Route::post('/payroll/run', [PayrollController::class, 'store']);
+        Route::get('/payroll/{payrollRun}', [PayrollController::class, 'show']);
+        Route::post('/payroll/{payrollRun}/approve', [PayrollController::class, 'approve']);
+        Route::post('/payroll/{payrollRun}/pay', [PayrollController::class, 'pay']);
+        Route::get('/payroll/{payrollRun}/export/pdf', [PayrollController::class, 'exportPdf']);
+    });
 
     // Tenant Settings
-    Route::get('/settings', [SettingsController::class, 'show']);
-    Route::put('/settings', [SettingsController::class, 'update']);
-    Route::post('/settings/images/{type}', [SettingsController::class, 'uploadImage']);
-    Route::post('/settings/custom-domain', [SettingsController::class, 'setCustomDomain']);
-    Route::delete('/settings/custom-domain', [SettingsController::class, 'removeCustomDomain']);
+    Route::middleware('role:owner|manager')->group(function () {
+        Route::get('/settings', [SettingsController::class, 'show']);
+        Route::put('/settings', [SettingsController::class, 'update']);
+        Route::post('/settings/images/{type}', [SettingsController::class, 'uploadImage']);
+        Route::post('/settings/custom-domain', [SettingsController::class, 'setCustomDomain']);
+        Route::delete('/settings/custom-domain', [SettingsController::class, 'removeCustomDomain']);
+    });
 
     // Sales &amp; warehouse reporting dashboards
     Route::middleware('permission:view reports')->group(function () {
@@ -312,21 +332,24 @@ Route::middleware(['auth:sanctum', 'identify.tenant', 'check.subscription'])->gr
     });
 
     // Financials
-    Route::get('/financial/summary', [FinancialController::class, 'summary']);
-    Route::get('/financial/revenues', [FinancialController::class, 'indexRevenues']);
-    Route::post('/financial/revenues', [FinancialController::class, 'storeRevenue']);
-    Route::delete('/financial/revenues/{revenue}', [FinancialController::class, 'destroyRevenue']);
-    Route::get('/financial/expenses', [FinancialController::class, 'indexExpenses']);
-    Route::post('/financial/expenses', [FinancialController::class, 'storeExpense']);
-    Route::delete('/financial/expenses/{expense}', [FinancialController::class, 'destroyExpense']);
-    Route::get('/financial/chart-data', [FinancialController::class, 'chartData']);
-    Route::get('/financial/reports/profit-loss', [FinancialController::class, 'profitLoss']);
-    Route::get('/financial/exchange-rates', [FinancialController::class, 'exchangeRates']);
-    Route::get('/financial/export/{type}', [FinancialController::class, 'exportExcel']);
+    Route::middleware('role:owner|manager')->group(function () {
+        Route::get('/financial/summary', [FinancialController::class, 'summary']);
+        Route::get('/financial/revenues', [FinancialController::class, 'indexRevenues']);
+        Route::post('/financial/revenues', [FinancialController::class, 'storeRevenue']);
+        Route::delete('/financial/revenues/{revenue}', [FinancialController::class, 'destroyRevenue']);
+        Route::get('/financial/expenses', [FinancialController::class, 'indexExpenses']);
+        Route::post('/financial/expenses', [FinancialController::class, 'storeExpense']);
+        Route::delete('/financial/expenses/{expense}', [FinancialController::class, 'destroyExpense']);
+        Route::get('/financial/chart-data', [FinancialController::class, 'chartData']);
+        Route::get('/financial/reports/profit-loss', [FinancialController::class, 'profitLoss']);
+        Route::get('/financial/exchange-rates', [FinancialController::class, 'exchangeRates']);
+        Route::get('/financial/export/{type}', [FinancialController::class, 'exportExcel']);
+    });
 
-    // GDPR: tenant-scoped data portability + erasure
-    Route::get('/gdpr/export', [GdprController::class, 'export']);
-    Route::post('/gdpr/erasure-request', [GdprController::class, 'requestErasure'])->middleware('throttle:gdpr-erasure');
+    // GDPR: tenant-scoped data portability + erasure.
+    // A full export of the restaurant's personal data — the owner only.
+    Route::get('/gdpr/export', [GdprController::class, 'export'])->middleware('role:owner');
+    Route::post('/gdpr/erasure-request', [GdprController::class, 'requestErasure'])->middleware(['role:owner', 'throttle:gdpr-erasure']);
 
     // Reservations coming in from the public directory/booking form
     Route::get('/reservations', [ReservationController::class, 'index']);
