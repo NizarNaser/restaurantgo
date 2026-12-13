@@ -20,6 +20,8 @@ interface PlatformSeoSettings {
 }
 
 const DEFAULT_TITLE = `${APP_NAME} — ${APP_TAGLINE}`;
+// Mirrors the static og:image tags in web/index.html (what crawlers see).
+const DEFAULT_OG_IMAGE = 'https://restoatlas.com/og-image-v2.jpg';
 const DEFAULT_DESCRIPTION = 'Online menus, delivery, and dine-in ordering for restaurants — set up in minutes.';
 
 export default function PublicLayout() {
@@ -41,6 +43,7 @@ export default function PublicLayout() {
       setAnnouncement(s.announcement ?? { enabled: true, message: null });
       const title = pick(s.seo_title, i18n.language, DEFAULT_TITLE);
       const description = pick(s.seo_description, i18n.language, DEFAULT_DESCRIPTION);
+      const ogImage = s.seo_og_image || DEFAULT_OG_IMAGE;
       setPlatformSeo({
         title,
         description,
@@ -51,13 +54,16 @@ export default function PublicLayout() {
           'og:title': title,
           'og:description': description,
           'og:site_name': APP_NAME,
-          ...(s.seo_og_image ? { 'og:image': s.seo_og_image } : {}),
+          'og:image': ogImage,
+          // Only the default image's size is known; a custom one keeps
+          // whatever index.html declared (crawlers read that file anyway).
+          ...(ogImage === DEFAULT_OG_IMAGE ? { 'og:image:width': '1200', 'og:image:height': '630' } : {}),
         },
         twitter: {
-          'twitter:card': s.seo_og_image ? 'summary_large_image' : 'summary',
+          'twitter:card': 'summary_large_image',
           'twitter:title': title,
           'twitter:description': description,
-          ...(s.seo_og_image ? { 'twitter:image': s.seo_og_image } : {}),
+          'twitter:image': ogImage,
         },
       });
     }).catch(() => setAnnouncement({ enabled: true, message: null }));
