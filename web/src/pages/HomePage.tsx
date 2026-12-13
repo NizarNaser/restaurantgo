@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Utensils, Calendar, BarChart3, Users, ArrowRight, Sparkles, Star, Building2, Heart, Search, Megaphone, Trophy, Truck, Wand2, Printer, LayoutGrid, Boxes, Languages, Bot } from 'lucide-react';
+import { Utensils, Calendar, BarChart3, Users, ArrowRight, Sparkles, Search, Megaphone, Trophy, Truck, Wand2, Printer, LayoutGrid, Boxes, Languages, Bot } from 'lucide-react';
 import { Trans, useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import { countryName } from '../lib/countryName';
@@ -31,12 +31,6 @@ export default function HomePage() {
     { icon: Bot, title: t('home.services.aiChat.title'), desc: t('home.services.aiChat.desc'), color: 'from-fuchsia-400 to-purple-500' },
   ];
 
-  const stats = [
-    { icon: Building2, value: '+150', label: t('home.stats.restaurants') },
-    { icon: Calendar, value: '+12,000', label: t('home.stats.bookings') },
-    { icon: Star, value: '4.8', label: t('home.stats.rating') },
-    { icon: Heart, value: '+30', label: t('home.stats.countries') },
-  ];
   const [filters, setFilters] = useState<FilterOptions>({});
   const [country, setCountry] = useState('');
   const [city, setCity] = useState('');
@@ -171,21 +165,6 @@ export default function HomePage() {
           </motion.div>
         </div>
 
-      </section>
-
-      {/* Stats bar */}
-      <section className="bg-[var(--color-secondary)] py-8">
-        <div className="container-page grid grid-cols-2 sm:grid-cols-4 gap-6">
-          {stats.map((s, i) => (
-            <Reveal key={s.label} delay={i * 0.08} className="flex items-center gap-3 justify-center sm:justify-start">
-              <s.icon size={22} className="text-[var(--color-primary)]" />
-              <div>
-                <p className="text-xl font-extrabold text-white">{s.value}</p>
-                <p className="text-xs text-gray-400">{s.label}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
       </section>
 
       {/* Top 10 restaurants */}
