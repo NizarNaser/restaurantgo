@@ -334,12 +334,10 @@
   },
   "invoices": {
     "title": "Invoices",
-    "subtitle": "Paid orders — review and print. Only the restaurant owner can delete one.",
+    "subtitle": "Paid orders — review and print. A paid invoice is never deleted: the owner cancels it with a reversal invoice.",
     "noInvoicesYet": "No paid invoices yet.",
     "paidAt": "Paid at",
     "paymentMethod": "Payment",
-    "deleteConfirm": "Permanently delete invoice #{{id}}? This cannot be undone.",
-    "deleteFailed": "Could not delete this invoice.",
     "invoiceNumber": "Invoice #{{id}}",
     "opened": "Opened",
     "paid": "Paid",
@@ -350,7 +348,15 @@
     "serviceCharge": "Service charge ({{rate}}%)",
     "allShifts": "All shifts",
     "shiftOptionOpen": "{{opened}} — {{name}} (open)",
-    "shiftOptionClosed": "{{opened}} — {{name}}"
+    "shiftOptionClosed": "{{opened}} — {{name}}",
+    "reverse": "Cancel with a reversal invoice",
+    "reversePrompt": "Cancel invoice #{{id}} with a reversal (Storno) invoice? Enter the reason — it is kept with both invoices:",
+    "reverseFailed": "Could not reverse this invoice.",
+    "reversalBadge": "Reversal",
+    "reversedBadge": "Reversed",
+    "reversalTitle": "Reversal invoice #{{id}}",
+    "reversesInvoice": "Cancels invoice #{{id}}",
+    "reversedBy": "Cancelled by reversal invoice #{{id}} on {{date}}"
   },
   "shifts": {
     "title": "Shifts",

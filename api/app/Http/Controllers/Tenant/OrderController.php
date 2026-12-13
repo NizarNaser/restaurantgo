@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
-use App\Models\MenuItem;
 use App\Models\DiscountCard;
+use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Services\AuditService;
 use App\Services\Currency;
+use App\Services\InvoiceReversalService;
 use App\Services\OrderCompletionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,13 +23,14 @@ class OrderController extends Controller
     public function __construct(
         private readonly AuditService $audit,
         private readonly OrderCompletionService $orderCompletion,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
         $orders = Order::where('tenant_id', app('tenant')->id)
-            ->with('items')
+            // table.hall: orders opened from a table before table_number was
+            // copied onto them still show their table through the relation.
+            ->with(['items', 'table:id,hall_id,table_number', 'table.hall:id,name'])
             ->when($request->status, fn ($q) => $q->where('status', $request->status))
             ->when($request->branch_id, fn ($q) => $q->where('branch_id', $request->branch_id))
             ->when($request->shift_id, fn ($q) => $q->where('shift_id', $request->shift_id))
@@ -55,15 +57,15 @@ class OrderController extends Controller
         $tenant = app('tenant');
 
         $data = $request->validate([
-            'branch_id'              => ['nullable', 'integer', 'exists:branches,id'],
-            'table_number'           => ['required', 'string', 'max:50'],
-            'items'                  => ['required', 'array', 'min:1'],
-            'items.*.menu_item_id'   => ['required', 'integer'],
-            'items.*.quantity'       => ['required', 'integer', 'min:1', 'max:50'],
-            'items.*.notes'          => ['nullable', 'string', 'max:500'],
-            'customer_name'          => ['nullable', 'string', 'max:255'],
-            'customer_phone'         => ['nullable', 'string', 'max:50'],
-            'notes'                  => ['nullable', 'string', 'max:1000'],
+            'branch_id' => ['nullable', 'integer', 'exists:branches,id'],
+            'table_number' => ['required', 'string', 'max:50'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.menu_item_id' => ['required', 'integer'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:50'],
+            'items.*.notes' => ['nullable', 'string', 'max:500'],
+            'customer_name' => ['nullable', 'string', 'max:255'],
+            'customer_phone' => ['nullable', 'string', 'max:50'],
+            'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $branch = isset($data['branch_id'])
@@ -86,19 +88,19 @@ class OrderController extends Controller
             $currency = $tenant->default_currency ?? 'USD';
 
             $order = Order::create([
-                'tenant_id'      => $tenant->id,
-                'branch_id'      => $branch?->id,
-                'table_number'   => $data['table_number'],
-                'type'           => 'dine_in',
-                'source'         => 'staff',
-                'customer_name'  => $data['customer_name'] ?? null,
+                'tenant_id' => $tenant->id,
+                'branch_id' => $branch?->id,
+                'table_number' => $data['table_number'],
+                'type' => 'dine_in',
+                'source' => 'staff',
+                'customer_name' => $data['customer_name'] ?? null,
                 'customer_phone' => $data['customer_phone'] ?? null,
-                'status'         => 'pending',
-                'notes'          => $data['notes'] ?? null,
-                'subtotal'       => 0,
-                'total'          => 0,
-                'currency'       => $currency,
-                'tracking_code'  => Str::upper(Str::random(8)),
+                'status' => 'pending',
+                'notes' => $data['notes'] ?? null,
+                'subtotal' => 0,
+                'total' => 0,
+                'currency' => $currency,
+                'tracking_code' => Str::upper(Str::random(8)),
             ]);
 
             $subtotal = 0;
@@ -111,13 +113,13 @@ class OrderController extends Controller
 
                 $order->items()->create([
                     'menu_item_id' => $menuItem->id,
-                    'name'         => $menuItem->translation()?->name ?? $menuItem->sku ?? 'Item',
-                    'weight'       => $menuItem->weight,
-                    'unit_price'   => $unitPrice,
-                    'quantity'     => $line['quantity'],
-                    'subtotal'     => $lineSubtotal,
-                    'notes'        => $line['notes'] ?? null,
-                    'batch_id'     => $batchId,
+                    'name' => $menuItem->translation()?->name ?? $menuItem->sku ?? 'Item',
+                    'weight' => $menuItem->weight,
+                    'unit_price' => $unitPrice,
+                    'quantity' => $line['quantity'],
+                    'subtotal' => $lineSubtotal,
+                    'notes' => $line['notes'] ?? null,
+                    'batch_id' => $batchId,
                 ]);
             }
 
@@ -142,7 +144,7 @@ class OrderController extends Controller
     {
         $this->authorizeTenant($order);
 
-        $order->load(['items.menuItem.category.department.translations', 'table.hall', 'openedBy', 'discountCard']);
+        $order->load(['items.menuItem.category.department.translations', 'table.hall', 'openedBy', 'discountCard', 'reversalOf', 'reversal']);
 
         // Department only ever depends on the menu item, so it's constant
         // across every raw row a grouped line was built from — look it up
@@ -190,30 +192,36 @@ class OrderController extends Controller
 
         return response()->json([
             'order' => [
-                'id'              => $order->id,
-                'status'          => $order->status,
-                'subtotal'        => $order->subtotal,
+                'id' => $order->id,
+                'invoice_number' => $order->displayInvoiceNumber(),
+                'is_reversal' => $order->isReversal(),
+                'reversal_of_invoice_number' => $order->reversalOf?->displayInvoiceNumber(),
+                'reversed_at' => $order->reversed_at,
+                'reversal_reason' => $order->reversal_reason,
+                'reversal_invoice_number' => $order->reversal?->displayInvoiceNumber(),
+                'status' => $order->status,
+                'subtotal' => $order->subtotal,
                 'discount_amount' => number_format($discountAmount, 3, '.', ''),
                 'card_discount_pending' => $pendingCardDiscount,
                 'balance_paid_amount' => $order->balance_paid_amount,
-                'total'           => number_format($netTotal, 3, '.', ''),
-                'tax_rate'    => $taxRate,
-                'tax_amount'  => $taxAmount,
-                'service_charge_rate'   => $serviceChargeRate,
+                'total' => number_format($netTotal, 3, '.', ''),
+                'tax_rate' => $taxRate,
+                'tax_amount' => $taxAmount,
+                'service_charge_rate' => $serviceChargeRate,
                 'service_charge_amount' => $serviceChargeAmount,
                 'grand_total' => $grandTotal,
-                'currency'    => $order->currency,
-                'created_at'  => $order->created_at,
-                'paid_at'     => $order->paid_at,
+                'currency' => $order->currency,
+                'created_at' => $order->created_at,
+                'paid_at' => $order->paid_at,
                 'payment_method' => $order->payment_method,
             ],
-            'table'            => $order->table ? [
+            'table' => $order->table ? [
                 'table_number' => $order->table->table_number,
-                'hall_name'    => $order->table->hall?->name,
+                'hall_name' => $order->table->hall?->name,
             ] : null,
-            'opened_by'        => $order->openedBy?->name,
-            'items'            => $flatItems,
-            'departments'      => array_values($departments),
+            'opened_by' => $order->openedBy?->name,
+            'items' => $flatItems,
+            'departments' => array_values($departments),
             'unassigned_items' => $unassignedItems,
         ]);
     }
@@ -235,10 +243,10 @@ class OrderController extends Controller
         abort_if(in_array($order->status, ['completed', 'cancelled']), 422, 'This order is already closed.');
 
         $data = $request->validate([
-            'items'                 => ['required', 'array', 'min:1'],
-            'items.*.menu_item_id'  => ['required', 'integer'],
-            'items.*.quantity'      => ['required', 'integer', 'min:1', 'max:50'],
-            'items.*.notes'         => ['nullable', 'string', 'max:500'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.menu_item_id' => ['required', 'integer'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:50'],
+            'items.*.notes' => ['nullable', 'string', 'max:500'],
         ]);
 
         $tenant = app('tenant');
@@ -280,19 +288,19 @@ class OrderController extends Controller
 
                 $order->items()->create([
                     'menu_item_id' => $menuItem->id,
-                    'name'         => $menuItem->translation()?->name ?? $menuItem->sku ?? 'Item',
-                    'weight'       => $menuItem->weight,
-                    'unit_price'   => $unitPrice,
-                    'quantity'     => $line['quantity'],
-                    'batch_id'     => $batchId,
-                    'subtotal'     => $lineSubtotal,
-                    'notes'        => $line['notes'] ?? null,
+                    'name' => $menuItem->translation()?->name ?? $menuItem->sku ?? 'Item',
+                    'weight' => $menuItem->weight,
+                    'unit_price' => $unitPrice,
+                    'quantity' => $line['quantity'],
+                    'batch_id' => $batchId,
+                    'subtotal' => $lineSubtotal,
+                    'notes' => $line['notes'] ?? null,
                 ]);
             }
 
             $order->update([
                 'subtotal' => $order->subtotal + $addedSubtotal,
-                'total'    => $order->total + $addedSubtotal,
+                'total' => $order->total + $addedSubtotal,
             ]);
         });
 
@@ -338,7 +346,7 @@ class OrderController extends Controller
     public function cancel(Order $order): JsonResponse
     {
         $this->authorizeTenant($order);
-        abort_if($order->payment_status === Order::PAYMENT_STATUS_PAID, 422, 'A paid order can only be deleted as an invoice, not cancelled.');
+        abort_if($order->payment_status === Order::PAYMENT_STATUS_PAID || $order->isReversal(), 422, 'A paid order can only be reversed with a reversal invoice, not cancelled.');
 
         DB::transaction(function () use ($order) {
             $order->update(['status' => 'cancelled']);
@@ -354,20 +362,23 @@ class OrderController extends Controller
     }
 
     /**
-     * Permanently deletes a paid invoice — owner-only ("super admin" per the
-     * spec), distinct from cancel() above which only ever touches unpaid
-     * orders. A manager can review/print invoices but never delete them.
+     * Cancels a paid invoice with a reversal (Storno) invoice — owner-only.
+     * Paid invoices are never deleted or edited; see InvoiceReversalService.
      */
-    public function destroy(Order $order): JsonResponse
+    public function reverse(Request $request, Order $order, InvoiceReversalService $reversals): JsonResponse
     {
         $this->authorizeTenant($order);
-        abort_if($order->payment_status !== Order::PAYMENT_STATUS_PAID, 422, 'Only a paid invoice can be deleted here — use cancel for an unpaid order.');
-        abort_if($order->shift?->status === 'closed', 422, "This sale belongs to a closed shift and can't be modified anymore.");
 
-        $this->audit->log('invoice.deleted', $order);
-        $order->delete();
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'min:3', 'max:500'],
+        ]);
 
-        return response()->json(['message' => 'Invoice deleted.']);
+        $reversal = $reversals->reverse($order, $request->user(), $data['reason']);
+
+        return response()->json([
+            'invoice' => $order->fresh(),
+            'reversal' => Order::withDisplayItems($reversal->load('items')),
+        ], 201);
     }
 
     private function authorizeTenant(Order $order): void

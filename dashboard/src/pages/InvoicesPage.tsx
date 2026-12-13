@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Loader2, Receipt, Printer, Trash2 } from 'lucide-react';
+import { Loader2, Receipt, Printer, Undo2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import { useAuthStore } from '../store/authStore';
@@ -14,7 +14,12 @@ interface OrderItem {
 
 interface Order {
   id: number;
+  invoice_number: number | null;
+  reversal_of_order_id: number | null;
+  reversed_at: string | null;
+  reversal_reason: string | null;
   table_number: string | null;
+  table?: { table_number: string; hall?: { name: string } | null } | null;
   customer_name: string | null;
   total: string;
   currency: string;
@@ -32,7 +37,10 @@ interface PaginatedResponse {
 
 interface InvoiceRecord {
   order: {
-    id: number; subtotal: string; discount_amount: string; total: string;
+    id: number; invoice_number: number; is_reversal: boolean;
+    reversal_of_invoice_number: number | null; reversal_invoice_number: number | null;
+    reversed_at: string | null; reversal_reason: string | null;
+    subtotal: string; discount_amount: string; total: string;
     tax_rate: number; tax_amount: number;
     service_charge_rate: number; service_charge_amount: number;
     grand_total: number;
@@ -52,15 +60,19 @@ interface ShiftOption {
   opened_by?: { name: string } | null;
 }
 
+/** Invoices from before per-restaurant numbering show their order id. */
+const invoiceNumberOf = (order: Pick<Order, 'id' | 'invoice_number'>) => order.invoice_number ?? order.id;
+
+const tableLabelOf = (order: Order) => order.table_number ?? order.table?.table_number ?? null;
+
 export default function InvoicesPage() {
   const { t } = useTranslation();
-  const hasRole = useAuthStore((s) => s.hasRole);
   const hasPermission = useAuthStore((s) => s.hasPermission);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
-  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [reversingId, setReversingId] = useState<number | null>(null);
 
   // Only fetched/shown for roles that can see shift history at all — a
   // plain "manage orders" role (e.g. staff) can reach this page but can't
@@ -118,16 +130,19 @@ export default function InvoicesPage() {
     setTimeout(() => window.print(), 50);
   };
 
-  const handleDelete = async (order: Order) => {
-    if (!confirm(t('invoices.deleteConfirm', { id: order.id }))) return;
-    setDeletingId(order.id);
+  // Paid invoices are never deleted: the owner cancels one with a reversal
+  // (Storno) invoice, giving a reason that is kept with both.
+  const handleReverse = async (order: Order) => {
+    const reason = prompt(t('invoices.reversePrompt', { id: invoiceNumberOf(order) }))?.trim();
+    if (!reason) return;
+    setReversingId(order.id);
     try {
-      await api.delete(`/orders/${order.id}`);
-      setOrders((prev) => prev.filter((o) => o.id !== order.id));
+      await api.post(`/orders/${order.id}/reverse`, { reason });
+      await fetchOrders();
     } catch (err: any) {
-      alert(err.response?.data?.message || t('invoices.deleteFailed'));
+      alert(err.response?.data?.message || t('invoices.reverseFailed'));
     } finally {
-      setDeletingId(null);
+      setReversingId(null);
     }
   };
 
@@ -190,9 +205,17 @@ export default function InvoicesPage() {
             <tbody className="divide-y divide-gray-100">
               {orders.map((order) => (
                 <tr key={order.id} className="hover:bg-gray-50">
-                  <td className="px-5 py-3 text-gray-500">#{order.id}</td>
+                  <td className="px-5 py-3 text-gray-500">
+                    #{invoiceNumberOf(order)}
+                    {order.reversal_of_order_id && (
+                      <span className="ms-2 inline-block rounded-full bg-amber-100 text-amber-800 text-xs px-2 py-0.5">{t('invoices.reversalBadge')}</span>
+                    )}
+                    {order.reversed_at && (
+                      <span className="ms-2 inline-block rounded-full bg-gray-200 text-gray-700 text-xs px-2 py-0.5" title={order.reversal_reason ?? ''}>{t('invoices.reversedBadge')}</span>
+                    )}
+                  </td>
                   <td className="px-5 py-3 font-medium text-gray-900">
-                    {order.table_number ? t('orders.tableNumber', { number: order.table_number }) : order.customer_name || '—'}
+                    {tableLabelOf(order) ? t('orders.tableNumber', { number: tableLabelOf(order) }) : order.customer_name || '—'}
                   </td>
                   <td className="px-5 py-3 text-gray-500">{order.paid_at ? new Date(order.paid_at).toLocaleString() : '—'}</td>
                   <td className="px-5 py-3 text-gray-500">{order.payment_method ? t(`orders.paymentMethods.${order.payment_method}`) : '—'}</td>
@@ -205,14 +228,14 @@ export default function InvoicesPage() {
                       <button onClick={() => handlePrint(order)} title={t('common.print')} className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-blue-600">
                         <Printer size={16} />
                       </button>
-                      {hasRole('owner') && (
+                      {hasPermission('delete invoices') && !order.reversal_of_order_id && !order.reversed_at && (
                         <button
-                          onClick={() => handleDelete(order)}
-                          disabled={deletingId === order.id}
-                          title={t('common.delete')}
-                          className="p-2 rounded-lg text-gray-400 hover:bg-red-50 hover:text-red-600"
+                          onClick={() => handleReverse(order)}
+                          disabled={reversingId === order.id}
+                          title={t('invoices.reverse')}
+                          className="p-2 rounded-lg text-gray-400 hover:bg-amber-50 hover:text-amber-700"
                         >
-                          {deletingId === order.id ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
+                          {reversingId === order.id ? <Loader2 size={16} className="animate-spin" /> : <Undo2 size={16} />}
                         </button>
                       )}
                     </div>
@@ -242,7 +265,18 @@ export default function InvoicesPage() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setInvoice(null)}>
           <div className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div id="printable-content" className="p-5 text-sm">
-              <h3 className="font-bold text-center mb-1">{t('invoices.invoiceNumber', { id: invoice.order.id })}</h3>
+              <h3 className="font-bold text-center mb-1">
+                {invoice.order.is_reversal ? t('invoices.reversalTitle', { id: invoice.order.invoice_number }) : t('invoices.invoiceNumber', { id: invoice.order.invoice_number })}
+              </h3>
+              {invoice.order.is_reversal && invoice.order.reversal_of_invoice_number && (
+                <p className="text-center text-xs text-amber-700 mb-1">{t('invoices.reversesInvoice', { id: invoice.order.reversal_of_invoice_number })}</p>
+              )}
+              {invoice.order.reversed_at && (
+                <p className="text-center text-xs text-gray-600 mb-1">
+                  {t('invoices.reversedBy', { id: invoice.order.reversal_invoice_number ?? '—', date: new Date(invoice.order.reversed_at).toLocaleString() })}
+                  {invoice.order.reversal_reason ? ` — ${invoice.order.reversal_reason}` : ''}
+                </p>
+              )}
               <p className="text-center text-gray-500 text-xs mb-3">
                 {invoice.table ? `${t('orders.tableNumber', { number: invoice.table.table_number })}${invoice.table.hall_name ? ` · ${invoice.table.hall_name}` : ''}` : ''}
               </p>

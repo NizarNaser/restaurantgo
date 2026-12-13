@@ -334,12 +334,10 @@
   },
   "invoices": {
     "title": "الفواتير",
-    "subtitle": "الطلبات المدفوعة — للمراجعة والطباعة. صاحب المطعم فقط يمكنه حذف فاتورة.",
+    "subtitle": "الطلبات المدفوعة — للمراجعة والطباعة. لا تُحذف الفاتورة المدفوعة أبداً: يلغيها صاحب المطعم بفاتورة عكسية.",
     "noInvoicesYet": "لا توجد فواتير مدفوعة بعد.",
     "paidAt": "وقت الدفع",
     "paymentMethod": "طريقة الدفع",
-    "deleteConfirm": "حذف الفاتورة رقم #{{id}} نهائيًا؟ لا يمكن التراجع عن هذا.",
-    "deleteFailed": "تعذّر حذف هذه الفاتورة.",
     "invoiceNumber": "فاتورة رقم #{{id}}",
     "opened": "فُتحت",
     "paid": "دُفعت",
@@ -350,7 +348,15 @@
     "serviceCharge": "رسم الخدمة ({{rate}}%)",
     "allShifts": "كل الورديات",
     "shiftOptionOpen": "{{opened}} — {{name}} (مفتوحة)",
-    "shiftOptionClosed": "{{opened}} — {{name}}"
+    "shiftOptionClosed": "{{opened}} — {{name}}",
+    "reverse": "إلغاء بفاتورة عكسية",
+    "reversePrompt": "إلغاء الفاتورة رقم #{{id}} بفاتورة عكسية (Storno)؟ اكتب السبب، وسيُحفظ مع الفاتورتين:",
+    "reverseFailed": "تعذّر إلغاء هذه الفاتورة.",
+    "reversalBadge": "فاتورة عكسية",
+    "reversedBadge": "ملغاة",
+    "reversalTitle": "فاتورة عكسية رقم #{{id}}",
+    "reversesInvoice": "تلغي الفاتورة رقم #{{id}}",
+    "reversedBy": "أُلغيت بالفاتورة العكسية رقم #{{id}} بتاريخ {{date}}"
   },
   "shifts": {
     "title": "الورديات",

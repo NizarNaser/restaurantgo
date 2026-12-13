@@ -5,16 +5,21 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class Order extends Model
 {
     use BelongsToTenant;
 
     public const TYPE_DINE_IN = 'dine_in';
+
     public const TYPE_DELIVERY = 'delivery';
+
     public const TYPE_PICKUP = 'pickup';
 
     public const PAYMENT_STATUS_PENDING = 'pending';
+
     public const PAYMENT_STATUS_PAID = 'paid';
 
     // How the order is paid. `online` = Stripe checkout (payment_status
@@ -23,7 +28,9 @@ class Order extends Model
     // (payment_status null, like an open table) and becomes `paid` when it's
     // handed over / the table is closed.
     public const PAYMENT_METHOD_ONLINE = 'online';
+
     public const PAYMENT_METHOD_CASH = 'cash';
+
     public const PAYMENT_METHOD_CARD = 'card';
 
     protected $fillable = [
@@ -35,27 +42,126 @@ class Order extends Model
         'platform_fee_amount', 'paid_at', 'stock_deducted_at', 'shift_id',
         'discount_card_id', 'discount_amount', 'balance_paid_amount',
         'delivery_address_line', 'delivery_city', 'delivery_instructions',
+        'reversal_of_order_id', 'reversed_at', 'reversed_by_user_id', 'reversal_reason',
     ];
 
     protected $casts = [
-        'subtotal'            => 'decimal:3',
-        'total'               => 'decimal:3',
+        'subtotal' => 'decimal:3',
+        'total' => 'decimal:3',
         'platform_fee_amount' => 'decimal:3',
-        'discount_amount'     => 'decimal:3',
+        'discount_amount' => 'decimal:3',
         'balance_paid_amount' => 'decimal:3',
-        'paid_at'             => 'datetime',
-        'stock_deducted_at'   => 'datetime',
+        'paid_at' => 'datetime',
+        'stock_deducted_at' => 'datetime',
+        'reversed_at' => 'datetime',
+        'invoice_number' => 'integer',
     ];
 
-    public function tenant() { return $this->belongsTo(Tenant::class); }
-    public function branch() { return $this->belongsTo(Branch::class); }
-    public function qrCode() { return $this->belongsTo(QrCode::class); }
-    public function items()  { return $this->hasMany(OrderItem::class); }
-    public function table()  { return $this->belongsTo(Table::class); }
-    public function openedBy() { return $this->belongsTo(User::class, 'opened_by_user_id'); }
-    public function shift()  { return $this->belongsTo(Shift::class); }
-    public function discountCard() { return $this->belongsTo(DiscountCard::class); }
-    public function discountApplications() { return $this->hasMany(DiscountApplication::class); }
+    /**
+     * Two invariants every write goes through:
+     *
+     * - An order never totals below zero. Only a reversal (Storno) invoice,
+     *   which mirrors a paid invoice with negated amounts, may.
+     * - An order gets its restaurant's next invoice number the moment it
+     *   becomes paid, taken under a row lock on the tenant so two
+     *   simultaneous payments can't share a number. invoice_number is not
+     *   fillable: nothing else may set or change it.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Order $order) {
+            if (! $order->isReversal() && ((float) $order->total < 0 || (float) $order->subtotal < 0)) {
+                throw ValidationException::withMessages(['total' => 'An order total cannot be negative.']);
+            }
+
+            if ($order->payment_status === self::PAYMENT_STATUS_PAID && $order->invoice_number === null && $order->tenant_id) {
+                $order->invoice_number = self::nextInvoiceNumber((int) $order->tenant_id);
+            }
+        });
+    }
+
+    /** Hands out the tenant's next invoice number; call inside the order's own save. */
+    public static function nextInvoiceNumber(int $tenantId): int
+    {
+        return DB::transaction(function () use ($tenantId) {
+            $counter = (int) DB::table('tenants')->where('id', $tenantId)->lockForUpdate()->value('invoice_counter');
+            DB::table('tenants')->where('id', $tenantId)->update(['invoice_counter' => $counter + 1]);
+
+            return $counter + 1;
+        });
+    }
+
+    public function tenant()
+    {
+        return $this->belongsTo(Tenant::class);
+    }
+
+    public function branch()
+    {
+        return $this->belongsTo(Branch::class);
+    }
+
+    public function qrCode()
+    {
+        return $this->belongsTo(QrCode::class);
+    }
+
+    public function items()
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function table()
+    {
+        return $this->belongsTo(Table::class);
+    }
+
+    public function openedBy()
+    {
+        return $this->belongsTo(User::class, 'opened_by_user_id');
+    }
+
+    public function shift()
+    {
+        return $this->belongsTo(Shift::class);
+    }
+
+    public function discountCard()
+    {
+        return $this->belongsTo(DiscountCard::class);
+    }
+
+    public function discountApplications()
+    {
+        return $this->hasMany(DiscountApplication::class);
+    }
+
+    public function reversalOf()
+    {
+        return $this->belongsTo(self::class, 'reversal_of_order_id');
+    }
+
+    public function reversal()
+    {
+        return $this->hasOne(self::class, 'reversal_of_order_id');
+    }
+
+    public function reversedBy()
+    {
+        return $this->belongsTo(User::class, 'reversed_by_user_id');
+    }
+
+    /** A Storno invoice that cancels another (paid) invoice. */
+    public function isReversal(): bool
+    {
+        return $this->reversal_of_order_id !== null;
+    }
+
+    /** The number printed on the invoice: its own sequence, or the legacy order id for invoices from before numbering. */
+    public function displayInvoiceNumber(): int
+    {
+        return $this->invoice_number ?? $this->id;
+    }
 
     public function scopeForTenant($query, int $tenantId)
     {

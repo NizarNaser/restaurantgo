@@ -15,8 +15,7 @@ class IngredientController extends Controller
     public function __construct(
         private readonly AuditService $audit,
         private readonly InventoryService $inventory,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -31,18 +30,18 @@ class IngredientController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'name'          => ['required', 'string', 'max:255'],
-            'unit'          => ['required', Rule::in(['gram', 'piece'])],
-            'unit_price'    => ['nullable', 'numeric', 'min:0'],
-            'current_stock' => ['nullable', 'numeric'],
-            'entry_date'    => ['nullable', 'date'],
+            'name' => ['required', 'string', 'max:255'],
+            'unit' => ['required', Rule::in(['gram', 'piece'])],
+            'unit_price' => ['nullable', 'numeric', 'min:0'],
+            'current_stock' => ['nullable', 'numeric', 'min:0'],
+            'entry_date' => ['nullable', 'date'],
         ]);
 
         $ingredient = Ingredient::create([
-            'tenant_id'   => app('tenant')->id,
-            'name'        => $data['name'],
-            'unit'        => $data['unit'],
-            'unit_price'  => $data['unit_price'] ?? null,
+            'tenant_id' => app('tenant')->id,
+            'name' => $data['name'],
+            'unit' => $data['unit'],
+            'unit_price' => $data['unit_price'] ?? null,
         ]);
 
         // An initial quantity is recorded as a real purchase movement (not a
@@ -70,10 +69,10 @@ class IngredientController extends Controller
         $this->authorizeTenant($ingredient);
 
         $data = $request->validate([
-            'name'       => ['sometimes', 'string', 'max:255'],
-            'unit'       => ['sometimes', Rule::in(['gram', 'piece'])],
+            'name' => ['sometimes', 'string', 'max:255'],
+            'unit' => ['sometimes', Rule::in(['gram', 'piece'])],
             'unit_price' => ['sometimes', 'nullable', 'numeric', 'min:0'],
-            'is_active'  => ['sometimes', 'boolean'],
+            'is_active' => ['sometimes', 'boolean'],
         ]);
 
         $ingredient->update($data);
@@ -98,10 +97,10 @@ class IngredientController extends Controller
         $this->authorizeTenant($ingredient);
 
         $data = $request->validate([
-            'quantity'   => ['required', 'numeric', 'gt:0'],
+            'quantity' => ['required', 'numeric', 'gt:0'],
             'unit_price' => ['nullable', 'numeric', 'min:0'],
             'entry_date' => ['nullable', 'date'],
-            'notes'      => ['nullable', 'string', 'max:1000'],
+            'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $movement = $this->inventory->recordPurchase(

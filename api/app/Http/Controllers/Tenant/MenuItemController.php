@@ -31,10 +31,9 @@ class MenuItemController extends Controller
 
         $items = MenuItem::forTenant($tenant->id)
             ->with(['translations', 'prices', 'category', 'media'])
-            ->when($request->category_id, fn($q) => $q->where('menu_category_id', $request->category_id))
-            ->when($request->search, fn($q) => $q->whereHas('translations', fn($t) =>
-                $t->where('name', 'like', "%{$request->search}%")))
-            ->when($request->has('is_available'), fn($q) => $q->where('is_available', $request->boolean('is_available')))
+            ->when($request->category_id, fn ($q) => $q->where('menu_category_id', $request->category_id))
+            ->when($request->search, fn ($q) => $q->whereHas('translations', fn ($t) => $t->where('name', 'like', "%{$request->search}%")))
+            ->when($request->has('is_available'), fn ($q) => $q->where('is_available', $request->boolean('is_available')))
             ->orderBy('sort_order')
             ->paginate($request->per_page ?? 20);
 
@@ -43,14 +42,14 @@ class MenuItemController extends Controller
 
     public function store(MenuItemRequest $request): JsonResponse
     {
-        $tenant  = app('tenant');
+        $tenant = app('tenant');
 
         // Plan limit check
         $plan = $tenant->plan;
         if ($plan->max_menu_items && MenuItem::forTenant($tenant->id)->count() >= $plan->max_menu_items) {
             return response()->json([
                 'message' => "You've reached your plan limit of {$plan->max_menu_items} menu items. Please upgrade.",
-                'code'    => 'PLAN_LIMIT_REACHED',
+                'code' => 'PLAN_LIMIT_REACHED',
             ], 403);
         }
 
@@ -92,6 +91,7 @@ class MenuItemController extends Controller
     public function show(MenuItem $item): JsonResponse
     {
         $this->authorizeTenant($item);
+
         return response()->json(new MenuItemResource($item->load('translations', 'prices', 'category', 'media', 'reviews')));
     }
 
@@ -127,6 +127,7 @@ class MenuItemController extends Controller
         $this->authorizeTenant($item);
         $this->audit->log('menu_item.deleted', $item);
         $item->delete();
+
         return response()->json(['message' => 'Menu item deleted.']);
     }
 
@@ -146,11 +147,11 @@ class MenuItemController extends Controller
         $this->authorizeTenant($menuItem);
 
         $validated = $request->validate([
-            'translations'                 => ['required', 'array', 'min:1'],
-            'translations.*.locale'        => ['required', 'string', 'max:10'],
-            'translations.*.name'          => ['required', 'string', 'max:255'],
-            'translations.*.description'   => ['nullable', 'string'],
-            'translations.*.ingredients'   => ['nullable', 'string'],
+            'translations' => ['required', 'array', 'min:1'],
+            'translations.*.locale' => ['required', 'string', 'max:10'],
+            'translations.*.name' => ['required', 'string', 'max:255'],
+            'translations.*.description' => ['nullable', 'string'],
+            'translations.*.ingredients' => ['nullable', 'string'],
         ]);
 
         foreach ($validated['translations'] as $translation) {
@@ -172,9 +173,9 @@ class MenuItemController extends Controller
         $this->authorizeTenant($menuItem);
 
         $validated = $request->validate([
-            'prices'            => ['required', 'array', 'min:1'],
+            'prices' => ['required', 'array', 'min:1'],
             'prices.*.currency' => ['required', 'string', 'size:3'],
-            'prices.*.price'    => ['required', 'numeric', 'min:0'],
+            'prices.*.price' => ['required', 'numeric', 'min:0', 'max:99999999'],
         ]);
 
         foreach ($validated['prices'] as $price) {
@@ -200,13 +201,13 @@ class MenuItemController extends Controller
         $data = $request->validate([
             'source_locale' => ['required', 'string', 'max:10'],
             'target_locale' => ['required', 'string', 'max:10', 'different:source_locale'],
-            'name'          => ['required', 'string', 'max:255'],
-            'description'   => ['nullable', 'string'],
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
         ]);
 
         $message = "Translate this restaurant menu item from {$data['source_locale']} to {$data['target_locale']}.\n"
-            . "Name: {$data['name']}\n"
-            . 'Description: ' . ($data['description'] ?? '');
+            ."Name: {$data['name']}\n"
+            .'Description: '.($data['description'] ?? '');
 
         $reply = $openai->chat([['role' => 'user', 'content' => $message]], self::TRANSLATE_SYSTEM_PROMPT);
 
@@ -214,7 +215,7 @@ class MenuItemController extends Controller
         abort_if(! is_array($decoded) || ! isset($decoded['name']), 422, 'Could not generate a translation, please try again.');
 
         return response()->json([
-            'name'        => $decoded['name'],
+            'name' => $decoded['name'],
             'description' => $decoded['description'] ?? '',
         ]);
     }
@@ -234,11 +235,11 @@ class MenuItemController extends Controller
         $this->authorizeTenant($item);
 
         $data = $request->validate([
-            'lines'                        => ['present', 'array'],
-            'lines.*.componentable_type'   => ['required', Rule::in(['ingredient', 'semi_finished_good'])],
-            'lines.*.componentable_id'     => ['required', 'integer'],
-            'lines.*.gross_quantity'       => ['required', 'numeric', 'gt:0'],
-            'lines.*.net_quantity'         => ['nullable', 'numeric', 'gt:0'],
+            'lines' => ['present', 'array'],
+            'lines.*.componentable_type' => ['required', Rule::in(['ingredient', 'semi_finished_good'])],
+            'lines.*.componentable_id' => ['required', 'integer'],
+            'lines.*.gross_quantity' => ['required', 'numeric', 'gt:0'],
+            'lines.*.net_quantity' => ['nullable', 'numeric', 'gt:0'],
         ]);
 
         DB::transaction(function () use ($item, $data) {
@@ -252,13 +253,13 @@ class MenuItemController extends Controller
                 $componentable = $type::where('tenant_id', app('tenant')->id)->findOrFail($line['componentable_id']);
 
                 RecipeLine::create([
-                    'recipeable_type'    => MenuItem::class,
-                    'recipeable_id'      => $item->id,
+                    'recipeable_type' => MenuItem::class,
+                    'recipeable_id' => $item->id,
                     'componentable_type' => $type,
-                    'componentable_id'   => $componentable->id,
-                    'gross_quantity'     => $line['gross_quantity'],
-                    'net_quantity'       => $line['net_quantity'] ?? null,
-                    'sort_order'         => $index,
+                    'componentable_id' => $componentable->id,
+                    'gross_quantity' => $line['gross_quantity'],
+                    'net_quantity' => $line['net_quantity'] ?? null,
+                    'sort_order' => $index,
                 ]);
             }
         });

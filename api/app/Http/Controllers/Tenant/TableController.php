@@ -23,8 +23,7 @@ class TableController extends Controller
         private readonly OrderCompletionService $orderCompletion,
         private readonly StaffAccessService $staffAccess,
         private readonly DiscountCardSettlementService $discountSettlement,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -62,17 +61,17 @@ class TableController extends Controller
                 }
 
                 return [
-                    'id'            => $table->id,
-                    'hall_id'       => $table->hall_id,
-                    'table_number'  => $table->table_number,
-                    'shape'         => $table->shape,
-                    'pos_x'         => $table->pos_x,
-                    'pos_y'         => $table->pos_y,
-                    'width'         => $table->width,
-                    'height'        => $table->height,
-                    'status'        => $table->status,
-                    'opened_at'     => $table->opened_at,
-                    'opened_by'     => $table->openedBy?->name,
+                    'id' => $table->id,
+                    'hall_id' => $table->hall_id,
+                    'table_number' => $table->table_number,
+                    'shape' => $table->shape,
+                    'pos_x' => $table->pos_x,
+                    'pos_y' => $table->pos_y,
+                    'width' => $table->width,
+                    'height' => $table->height,
+                    'status' => $table->status,
+                    'opened_at' => $table->opened_at,
+                    'opened_by' => $table->openedBy?->name,
                     'current_order' => $currentOrder,
                 ];
             });
@@ -95,23 +94,24 @@ class TableController extends Controller
 
         $order = DB::transaction(function () use ($tenant, $table, $user) {
             $order = Order::create([
-                'tenant_id'         => $tenant->id,
-                'branch_id'         => $table->hall->branch_id,
-                'table_id'          => $table->id,
+                'tenant_id' => $tenant->id,
+                'branch_id' => $table->hall->branch_id,
+                'table_id' => $table->id,
+                'table_number' => $table->table_number,
                 'opened_by_user_id' => $user->id,
-                'type'              => Order::TYPE_DINE_IN,
-                'source'            => 'staff',
-                'status'            => 'pending',
-                'subtotal'          => 0,
-                'total'             => 0,
-                'currency'          => $tenant->default_currency ?? 'USD',
-                'tracking_code'     => Str::upper(Str::random(8)),
+                'type' => Order::TYPE_DINE_IN,
+                'source' => 'staff',
+                'status' => 'pending',
+                'subtotal' => 0,
+                'total' => 0,
+                'currency' => $tenant->default_currency ?? 'USD',
+                'tracking_code' => Str::upper(Str::random(8)),
             ]);
 
             $table->update([
-                'status'             => Table::STATUS_OCCUPIED,
-                'opened_by_user_id'  => $user->id,
-                'opened_at'          => now(),
+                'status' => Table::STATUS_OCCUPIED,
+                'opened_by_user_id' => $user->id,
+                'opened_at' => now(),
             ]);
 
             return $order;
@@ -167,11 +167,11 @@ class TableController extends Controller
                 }
 
                 $order->update([
-                    'status'         => 'completed',
+                    'status' => 'completed',
                     'payment_status' => Order::PAYMENT_STATUS_PAID,
                     // Nothing left to collect when the balance covered it all.
                     'payment_method' => (float) $order->total > 0 ? ($data['payment_method'] ?? null) : null,
-                    'paid_at'        => now(),
+                    'paid_at' => now(),
                 ]);
                 $this->orderCompletion->complete($order);
             } else {
@@ -179,9 +179,9 @@ class TableController extends Controller
             }
 
             $table->update([
-                'status'            => Table::STATUS_VACANT,
+                'status' => Table::STATUS_VACANT,
                 'opened_by_user_id' => null,
-                'opened_at'         => null,
+                'opened_at' => null,
             ]);
 
             return $settlement;
@@ -190,8 +190,8 @@ class TableController extends Controller
         $this->audit->log('table.closed', $table, ['order_id' => $order->id, 'discount_card' => $settlement]);
 
         return response()->json([
-            'table'         => $table->fresh(),
-            'order'         => Order::withDisplayItems($order->fresh()->load('items')),
+            'table' => $table->fresh(),
+            'order' => Order::withDisplayItems($order->fresh()->load('items')),
             'discount_card' => $settlement,
         ]);
     }
@@ -216,8 +216,8 @@ class TableController extends Controller
         abort_if(! $order, 404, 'This table has no open order.');
 
         return response()->json([
-            'order'     => Order::withDisplayItems($order),
-            'can_edit'  => true,
+            'order' => Order::withDisplayItems($order),
+            'can_edit' => true,
             'opened_by' => $table->openedBy?->name,
         ]);
     }
@@ -255,26 +255,26 @@ class TableController extends Controller
 
         DB::transaction(function () use ($table, $destination, $orders) {
             foreach ($orders as $order) {
-                $order->update(['table_id' => $destination->id]);
+                $order->update(['table_id' => $destination->id, 'table_number' => $destination->table_number]);
             }
 
             $destination->update([
-                'status'            => Table::STATUS_OCCUPIED,
+                'status' => Table::STATUS_OCCUPIED,
                 'opened_by_user_id' => $table->opened_by_user_id,
-                'opened_at'         => $table->opened_at,
+                'opened_at' => $table->opened_at,
             ]);
 
             $table->update([
-                'status'            => Table::STATUS_VACANT,
+                'status' => Table::STATUS_VACANT,
                 'opened_by_user_id' => null,
-                'opened_at'         => null,
+                'opened_at' => null,
             ]);
         });
 
         $this->audit->log('table.transferred', $table, [
             'from_table_id' => $table->id,
-            'to_table_id'   => $destination->id,
-            'order_ids'     => $orders->pluck('id')->all(),
+            'to_table_id' => $destination->id,
+            'order_ids' => $orders->pluck('id')->all(),
         ], $approver);
 
         return response()->json(['from' => $table->fresh(), 'to' => $destination->fresh(), 'orders' => $orders->fresh()]);
@@ -283,14 +283,14 @@ class TableController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'hall_id'       => ['required', 'integer', 'exists:halls,id'],
-            'table_number'  => ['required', 'string', 'max:50'],
-            'capacity'      => ['nullable', 'integer', 'min:1'],
-            'shape'         => ['nullable', Rule::in(['round', 'square', 'rect'])],
-            'pos_x'         => ['nullable', 'integer'],
-            'pos_y'         => ['nullable', 'integer'],
-            'width'         => ['nullable', 'integer', 'min:20'],
-            'height'        => ['nullable', 'integer', 'min:20'],
+            'hall_id' => ['required', 'integer', 'exists:halls,id'],
+            'table_number' => ['required', 'string', 'max:50'],
+            'capacity' => ['nullable', 'integer', 'min:1'],
+            'shape' => ['nullable', Rule::in(['round', 'square', 'rect'])],
+            'pos_x' => ['nullable', 'integer'],
+            'pos_y' => ['nullable', 'integer'],
+            'width' => ['nullable', 'integer', 'min:20'],
+            'height' => ['nullable', 'integer', 'min:20'],
         ]);
 
         $hall = Hall::where('tenant_id', app('tenant')->id)->findOrFail($data['hall_id']);
@@ -307,13 +307,13 @@ class TableController extends Controller
 
         $data = $request->validate([
             'table_number' => ['sometimes', 'string', 'max:50'],
-            'capacity'     => ['sometimes', 'nullable', 'integer', 'min:1'],
-            'shape'        => ['sometimes', Rule::in(['round', 'square', 'rect'])],
-            'pos_x'        => ['sometimes', 'integer'],
-            'pos_y'        => ['sometimes', 'integer'],
-            'width'        => ['sometimes', 'integer', 'min:20'],
-            'height'       => ['sometimes', 'integer', 'min:20'],
-            'hall_id'      => ['sometimes', 'integer', 'exists:halls,id'],
+            'capacity' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'shape' => ['sometimes', Rule::in(['round', 'square', 'rect'])],
+            'pos_x' => ['sometimes', 'integer'],
+            'pos_y' => ['sometimes', 'integer'],
+            'width' => ['sometimes', 'integer', 'min:20'],
+            'height' => ['sometimes', 'integer', 'min:20'],
+            'hall_id' => ['sometimes', 'integer', 'exists:halls,id'],
         ]);
 
         $table->update($data);

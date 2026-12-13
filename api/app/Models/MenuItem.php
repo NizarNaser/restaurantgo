@@ -12,7 +12,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class MenuItem extends Model implements HasMedia
 {
-    use HasFactory, SoftDeletes, InteractsWithMedia, BelongsToTenant;
+    use BelongsToTenant, HasFactory, InteractsWithMedia, SoftDeletes;
 
     protected $fillable = [
         'tenant_id', 'menu_category_id', 'sku',
@@ -22,11 +22,11 @@ class MenuItem extends Model implements HasMedia
     ];
 
     protected $casts = [
-        'base_price'      => 'decimal:3',
-        'is_available'    => 'boolean',
-        'is_featured'     => 'boolean',
-        'tags'            => 'array',
-        'seo_title'       => 'array',
+        'base_price' => 'decimal:3',
+        'is_available' => 'boolean',
+        'is_featured' => 'boolean',
+        'tags' => 'array',
+        'seo_title' => 'array',
         'seo_description' => 'array',
     ];
 
@@ -34,24 +34,24 @@ class MenuItem extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('images')
-             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
 
         $this->addMediaCollection('video')
-             ->acceptsMimeTypes(['video/mp4', 'video/webm'])
-             ->singleFile();
+            ->acceptsMimeTypes(['video/mp4', 'video/webm'])
+            ->singleFile();
     }
 
     public function registerMediaConversions(?Media $media = null): void
     {
         $this->addMediaConversion('thumb')
-             ->width(300)->height(300)
-             ->format('webp')->quality(80)
-             ->nonQueued();
+            ->width(300)->height(300)
+            ->format('webp')->quality(80)
+            ->nonQueued();
 
         $this->addMediaConversion('card')
-             ->width(600)->height(400)
-             ->format('webp')->quality(80)
-             ->nonQueued();
+            ->width(600)->height(400)
+            ->format('webp')->quality(80)
+            ->nonQueued();
     }
 
     // ── Relations ──────────────────────────────────────────────
@@ -95,6 +95,7 @@ class MenuItem extends Model implements HasMedia
     public function translation(?string $locale = null)
     {
         $locale = $locale ?? app()->getLocale();
+
         return $this->translations->firstWhere('locale', $locale)
             ?? $this->translations->firstWhere('locale', 'en')
             ?? $this->translations->first();
@@ -128,8 +129,15 @@ class MenuItem extends Model implements HasMedia
         return $query->where('tenant_id', $tenantId);
     }
 
+    /**
+     * Orderable items. Also hides any item still carrying a negative price
+     * from before prices were validated (>= 0), so such a row can never
+     * reach a menu, a cart or a bill.
+     */
     public function scopeAvailable($query)
     {
-        return $query->where('is_available', true);
+        return $query->where('is_available', true)
+            ->where('base_price', '>=', 0)
+            ->whereDoesntHave('prices', fn ($q) => $q->where('price', '<', 0));
     }
 }
