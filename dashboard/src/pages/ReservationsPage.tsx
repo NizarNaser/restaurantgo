@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Loader2, Users, Phone, Mail, Calendar, Clock, PartyPopper, Check, X, CheckCheck } from 'lucide-react';
 import api from '../api/axios';
+import { formatDateTime } from '../lib/datetime';
 
 type Status = 'pending' | 'confirmed' | 'cancelled' | 'completed';
 
@@ -149,7 +150,7 @@ export default function ReservationsPage() {
                     <td className="px-5 py-3 text-gray-700">
                       <div className="flex items-center gap-1.5">
                         <Clock size={14} className="text-gray-400" />
-                        {new Date(r.reserved_at).toLocaleString()}
+                        {formatDateTime(r.reserved_at)}
                       </div>
                       {r.type === 'event' && r.event_name && (
                         <div className="text-xs text-gray-500 flex items-center gap-1 mt-1">

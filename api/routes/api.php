@@ -366,13 +366,16 @@ Route::middleware(['auth:sanctum', 'identify.tenant', 'check.subscription'])->gr
     // Minimal branch picker — used when creating a table QR code
     Route::get('/branches', [BranchController::class, 'index']);
     Route::get('/branch', [BranchController::class, 'show']);
-    Route::put('/branch', [BranchController::class, 'update']);
-    Route::post('/branch/resolve-maps-url', [BranchController::class, 'resolveMapsUrl'])->middleware('throttle:30,1');
+    Route::middleware('role:owner|manager')->group(function () {
+        Route::put('/branch', [BranchController::class, 'update']);
+        Route::post('/branch/resolve-maps-url', [BranchController::class, 'resolveMapsUrl'])->middleware('throttle:30,1');
 
-    // QR codes — tracked, not just rendered client-side
-    Route::get('/qr-codes', [QrCodeController::class, 'index']);
-    Route::post('/qr-codes', [QrCodeController::class, 'store']);
-    Route::delete('/qr-codes/{qrCode}', [QrCodeController::class, 'destroy']);
+        // QR codes — tracked, not just rendered client-side
+        Route::get('/qr-codes', [QrCodeController::class, 'index']);
+        Route::post('/qr-codes', [QrCodeController::class, 'store']);
+        Route::post('/qr-codes/from-tables', [QrCodeController::class, 'storeFromTables']);
+        Route::delete('/qr-codes/{qrCode}', [QrCodeController::class, 'destroy']);
+    });
 });
 
 // The link GdprExportReady's email points at — opened from an email client

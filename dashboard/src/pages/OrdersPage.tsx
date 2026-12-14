@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import { useAuthStore } from '../store/authStore';
 import NewOrderModal from '../components/NewOrderModal';
+import { formatDateTime } from '../lib/datetime';
 
 type Status = 'pending' | 'preparing' | 'ready' | 'completed' | 'cancelled';
 
@@ -156,7 +157,7 @@ export default function OrdersPage() {
   };
 
   const shiftLabel = (shift: ShiftOption) => {
-    const opened = new Date(shift.opened_at).toLocaleString();
+    const opened = formatDateTime(shift.opened_at);
     const name = shift.opened_by?.name;
     return shift.status === 'open'
       ? t('invoices.shiftOptionOpen', { opened, name: name ?? '—' })

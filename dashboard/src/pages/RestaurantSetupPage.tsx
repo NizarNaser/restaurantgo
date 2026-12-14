@@ -180,10 +180,9 @@ function HallsTab() {
         table_number: tableForm.table_number.trim(),
         capacity: tableForm.capacity ? Number(tableForm.capacity) : undefined,
         shape: tableForm.shape,
-        pos_x: 20, pos_y: 20,
       });
       setTableForm({ table_number: '', capacity: '', shape: 'square' });
-      await fetchTables(activeHallId);
+      await Promise.all([fetchTables(activeHallId), fetchHalls()]);
     } catch (err: any) {
       setError(err.response?.data?.message || t('restaurantSetup.halls.createTableFailed'));
     } finally {
@@ -196,6 +195,7 @@ function HallsTab() {
     try {
       await api.delete(`/tables/${table.id}`);
       setTables((prev) => prev.filter((tb) => tb.id !== table.id));
+      fetchHalls();
     } catch (err: any) {
       setError(err.response?.data?.message || t('restaurantSetup.halls.deleteTableFailed'));
     }

@@ -7,6 +7,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import Modal from '../components/Modal';
+import { formatDateTime } from '../lib/datetime';
 
 // ── Shared types ──────────────────────────────────────────────
 
@@ -671,10 +672,10 @@ function AttendanceTab({ employees }: { employees: Employee[] }) {
                       <td className="px-6 py-3 font-medium text-gray-900">
                         {r.employee?.name ?? employeeName(r.employee_id)}
                       </td>
-                      <td className="px-6 py-3">{new Date(r.check_in).toLocaleString()}</td>
+                      <td className="px-6 py-3">{formatDateTime(r.check_in)}</td>
                       <td className="px-6 py-3">
                         {r.check_out ? (
-                          new Date(r.check_out).toLocaleString()
+                          formatDateTime(r.check_out)
                         ) : (
                           <span className="text-amber-600 font-medium">{t('hr.stillClockedIn')}</span>
                         )}

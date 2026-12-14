@@ -77,7 +77,8 @@
     "payCashOnDelivery": "货到付款（现金）",
     "payCashAtPickup": "自取时现金支付",
     "cashDeliveryPaymentNote": "订单送达时以现金付款给配送员。",
-    "cashPickupPaymentNote": "到餐厅取餐时以现金付款。"
+    "cashPickupPaymentNote": "到餐厅取餐时以现金付款。",
+    "onlineOrderingUnavailable": "这家餐厅暂不接受在线外送或自取订单。您可以扫描餐桌上的二维码在店内点餐，或直接联系餐厅。"
   },
   "order": {
     "steps": {

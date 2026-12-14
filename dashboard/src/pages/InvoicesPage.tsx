@@ -3,6 +3,7 @@ import { Loader2, Receipt, Printer, Undo2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import { useAuthStore } from '../store/authStore';
+import { formatDateTime } from '../lib/datetime';
 
 interface OrderItem {
   id: number;
@@ -152,7 +153,7 @@ export default function InvoicesPage() {
   };
 
   const shiftLabel = (shift: ShiftOption) => {
-    const opened = new Date(shift.opened_at).toLocaleString();
+    const opened = formatDateTime(shift.opened_at);
     const name = shift.opened_by?.name;
     return shift.status === 'open'
       ? t('invoices.shiftOptionOpen', { opened, name: name ?? '—' })
@@ -182,7 +183,7 @@ export default function InvoicesPage() {
         )}
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
         {loading ? (
           <div className="p-12 flex justify-center"><Loader2 className="animate-spin text-[#ff4757]" size={32} /></div>
         ) : orders.length === 0 ? (
@@ -217,7 +218,7 @@ export default function InvoicesPage() {
                   <td className="px-5 py-3 font-medium text-gray-900">
                     {tableLabelOf(order) ? t('orders.tableNumber', { number: tableLabelOf(order) }) : order.customer_name || '—'}
                   </td>
-                  <td className="px-5 py-3 text-gray-500">{order.paid_at ? new Date(order.paid_at).toLocaleString() : '—'}</td>
+                  <td className="px-5 py-3 text-gray-500">{order.paid_at ? formatDateTime(order.paid_at) : '—'}</td>
                   <td className="px-5 py-3 text-gray-500">{order.payment_method ? t(`orders.paymentMethods.${order.payment_method}`) : '—'}</td>
                   <td className="px-5 py-3 font-semibold text-gray-900">{parseFloat(order.total).toFixed(2)} {order.currency}</td>
                   <td className="px-5 py-3">
@@ -273,7 +274,7 @@ export default function InvoicesPage() {
               )}
               {invoice.order.reversed_at && (
                 <p className="text-center text-xs text-gray-600 mb-1">
-                  {t('invoices.reversedBy', { id: invoice.order.reversal_invoice_number ?? '—', date: new Date(invoice.order.reversed_at).toLocaleString() })}
+                  {t('invoices.reversedBy', { id: invoice.order.reversal_invoice_number ?? '—', date: formatDateTime(invoice.order.reversed_at) })}
                   {invoice.order.reversal_reason ? ` — ${invoice.order.reversal_reason}` : ''}
                 </p>
               )}
@@ -281,8 +282,8 @@ export default function InvoicesPage() {
                 {invoice.table ? `${t('orders.tableNumber', { number: invoice.table.table_number })}${invoice.table.hall_name ? ` · ${invoice.table.hall_name}` : ''}` : ''}
               </p>
               <div className="text-xs text-gray-500 mb-3 space-y-0.5">
-                <p>{t('invoices.opened')}: {new Date(invoice.order.created_at).toLocaleString()}</p>
-                {invoice.order.paid_at && <p>{t('invoices.paid')}: {new Date(invoice.order.paid_at).toLocaleString()}</p>}
+                <p>{t('invoices.opened')}: {formatDateTime(invoice.order.created_at)}</p>
+                {invoice.order.paid_at && <p>{t('invoices.paid')}: {formatDateTime(invoice.order.paid_at)}</p>}
                 {invoice.order.payment_method && <p>{t('invoices.paymentMethod')}: {t(`orders.paymentMethods.${invoice.order.payment_method}`)}</p>}
                 <p>{t('invoices.servedBy')}: {invoice.opened_by ?? '—'}</p>
               </div>

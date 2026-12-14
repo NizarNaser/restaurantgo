@@ -77,7 +77,8 @@
     "payCashOnDelivery": "نقدًا عند التوصيل",
     "payCashAtPickup": "نقدًا عند الاستلام",
     "cashDeliveryPaymentNote": "ادفع للسائق نقدًا عند وصول طلبك.",
-    "cashPickupPaymentNote": "ادفع نقدًا عند استلام طلبك من المطعم."
+    "cashPickupPaymentNote": "ادفع نقدًا عند استلام طلبك من المطعم.",
+    "onlineOrderingUnavailable": "هذا المطعم لا يستقبل طلبات التوصيل أو الاستلام عبر الإنترنت حالياً. يمكنك الطلب داخل المطعم بمسح رمز QR على الطاولة، أو التواصل مع المطعم مباشرة."
   },
   "order": {
     "steps": {

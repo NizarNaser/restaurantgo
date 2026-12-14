@@ -5,6 +5,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import Modal from '../components/Modal';
+import { formatDateTime } from '../lib/datetime';
 
 type Status = 'draft' | 'published' | 'scheduled';
 
@@ -409,7 +410,7 @@ export default function ArticlesPage() {
                       </span>
                     </td>
                     <td className="px-5 py-3 text-gray-600">
-                      {article.publish_at ? new Date(article.publish_at).toLocaleString() : '—'}
+                      {article.publish_at ? formatDateTime(article.publish_at) : '—'}
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex items-center justify-end gap-1">

@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuthStore } from '../store/authStore';
+import TimeZonePicker from '../components/TimeZonePicker';
+import { setRestaurantTimeZone } from '../lib/datetime';
 
 interface TenantSettings {
   name: string;
@@ -331,7 +333,6 @@ function DangerZoneCard({ slug }: { slug: string }) {
   );
 }
 
-const TIMEZONES = ['UTC', 'America/New_York', 'America/Los_Angeles', 'Europe/London', 'Europe/Paris', 'Europe/Kyiv', 'Asia/Dubai', 'Asia/Riyadh', 'Asia/Beirut', 'Africa/Cairo', 'Asia/Baghdad'];
 // A starting set of common currencies shown as suggestions — not an
 // exhaustive list (ISO 4217 has ~180 of them, and this restaurant's own
 // list of operating currencies keeps growing as RestoAtlas reaches new
@@ -543,6 +544,7 @@ export default function SettingsPage() {
         social_youtube_url: settings.social_youtube_url || null,
         social_snapchat_url: settings.social_snapchat_url || null,
       });
+      setRestaurantTimeZone(settings.timezone);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
 
@@ -638,16 +640,24 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t('settings.menuSlug')}</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t('settings.menuLink')}</label>
+              {/* The address customers actually use, as the server builds it
+                  (subdomain, custom domain, or /p/ fallback) — never pieced
+                  together here from the slug, which can differ from it. */}
               <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-400 bg-gray-50 border border-gray-200 rounded-l-lg px-3 py-2.5">/p/</span>
                 <input
                   type="text"
-                  className="input w-full rounded-l-none border-l-0 bg-gray-50 text-gray-500 cursor-not-allowed"
-                  value={settings?.slug ?? ''}
-                  disabled
+                  dir="ltr"
+                  className="input w-full bg-gray-50 text-gray-600"
+                  value={publicMenuUrl ?? ''}
                   readOnly
+                  onFocus={(e) => e.target.select()}
                 />
+                {publicMenuUrl && (
+                  <a href={publicMenuUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary border border-gray-200 shrink-0 flex items-center gap-1.5 text-sm">
+                    <ExternalLink size={14} /> {t('settings.openMenu')}
+                  </a>
+                )}
               </div>
               <p className="text-xs text-gray-400 mt-1">{t('settings.slugCannotChange')}</p>
             </div>
@@ -954,9 +964,11 @@ export default function SettingsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">{t('settings.timezone')}</label>
-                <select name="timezone" className="input w-full bg-white" value={settings?.timezone ?? 'UTC'} onChange={handleChange}>
-                  {TIMEZONES.map(tz => <option key={tz} value={tz}>{tz}</option>)}
-                </select>
+                <TimeZonePicker
+                  name="timezone"
+                  value={settings?.timezone ?? 'UTC'}
+                  onChange={(timezone) => settings && setSettings({ ...settings, timezone })}
+                />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">

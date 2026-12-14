@@ -218,7 +218,9 @@
       "ownerName": "Ad soyad",
       "email": "E-posta adresi",
       "password": "Şifre",
-      "passwordConfirmation": "Şifreyi onayla"
+      "passwordConfirmation": "Şifreyi onayla",
+      "country": "Ülke",
+      "currency": "Para birimi"
     },
     "dashboardLanguage": {
       "label": "Kontrol paneli dili"

@@ -45,9 +45,12 @@ class MenuController extends Controller
                 'service_charge_rate' => (float) $tenant->service_charge_rate,
                 'service_charge_message' => $tenant->service_charge_show_message ? $this->seo->pick($tenant->service_charge_message, $locale) : null,
                 // Which payment choices the cart offers for delivery/pickup.
+                // Delivery/pickup of either kind needs an active Connect
+                // account (see OrderCheckoutController), so cash is only
+                // offered alongside it.
                 'payment_options' => [
                     'online' => $tenant->hasActiveConnectAccount(),
-                    'cash' => $tenant->acceptsCashOrders(),
+                    'cash' => $tenant->hasActiveConnectAccount() && $tenant->acceptsCashOrders(),
                 ],
                 'public_url' => $this->seo->menuUrl($tenant),
                 'blog_url' => $this->seo->blogUrl($tenant),

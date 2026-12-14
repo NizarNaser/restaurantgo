@@ -3,6 +3,7 @@ import { Loader2, PlayCircle, StopCircle, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import Modal from '../components/Modal';
+import { formatDate, formatDateTime, formatTime } from '../lib/datetime';
 
 interface Shift {
   id: number;
@@ -95,7 +96,7 @@ export default function ShiftsPage() {
               <p className="text-sm font-semibold text-emerald-700 flex items-center gap-2">
                 <PlayCircle size={16} /> {t('shifts.shiftOpen')}
               </p>
-              <p className="text-xs text-gray-400 mt-1">{t('shifts.opened')} {new Date(current.opened_at).toLocaleString()}{current.opened_by ? ` ${t('shifts.by')} ${current.opened_by.name}` : ''}</p>
+              <p className="text-xs text-gray-400 mt-1">{t('shifts.opened')} {formatDateTime(current.opened_at)}{current.opened_by ? ` ${t('shifts.by')} ${current.opened_by.name}` : ''}</p>
             </div>
             <button onClick={() => setShowCloseModal(true)} className="btn text-sm flex items-center gap-2 bg-red-50 text-red-600 hover:bg-red-100">
               <StopCircle size={14} /> {t('shifts.closeShift')}
@@ -119,8 +120,8 @@ export default function ShiftsPage() {
               <button className="w-full flex items-center justify-between text-left" onClick={() => loadSummary(shift)}>
                 <div>
                   <p className="text-sm font-medium text-gray-800">
-                    {new Date(shift.opened_at).toLocaleDateString()} · {new Date(shift.opened_at).toLocaleTimeString()}
-                    {shift.closed_at && ` — ${new Date(shift.closed_at).toLocaleTimeString()}`}
+                    {formatDate(shift.opened_at)} · {formatTime(shift.opened_at)}
+                    {shift.closed_at && ` — ${formatTime(shift.closed_at)}`}
                   </p>
                   <p className="text-xs text-gray-400">{shift.opened_by?.name ?? '—'}{shift.closed_by ? ` ${t('shifts.closedByArrow')} ${shift.closed_by.name}` : ''}</p>
                 </div>

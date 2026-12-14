@@ -77,7 +77,8 @@
     "payCashOnDelivery": "Contanti alla consegna",
     "payCashAtPickup": "Contanti al ritiro",
     "cashDeliveryPaymentNote": "Paga il fattorino in contanti all'arrivo dell'ordine.",
-    "cashPickupPaymentNote": "Paga in contanti quando ritiri l'ordine al ristorante."
+    "cashPickupPaymentNote": "Paga in contanti quando ritiri l'ordine al ristorante.",
+    "onlineOrderingUnavailable": "Questo ristorante non accetta ancora ordini online con consegna o ritiro. Puoi ordinare al ristorante scansionando il codice QR sul tavolo o contattare direttamente il ristorante."
   },
   "order": {
     "steps": {

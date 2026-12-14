@@ -71,7 +71,7 @@ export default function StaffAttendancePage() {
         <button onClick={checkout} disabled={busy || !selectedStaff} className="btn btn-outline"><LogOut size={16} className="ml-2" /> تسجيل انصراف</button>
       </div>
 
-      <div className="mt-6 card overflow-hidden">
+      <div className="mt-6 card overflow-x-auto">
         <table className="w-full text-right text-sm">
           <thead className="bg-gray-50 text-gray-500 border-b border-gray-200">
             <tr>

@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { InvoiceRecord } from '../types/pos';
+import { formatDateTime } from '../lib/datetime';
 
 /**
  * The table bill as printed by the browser (window.print()). Hidden on
@@ -22,8 +23,8 @@ export default function PrintableBill({ invoice }: { invoice: InvoiceRecord }) {
         </p>
       )}
       <div className="text-xs mb-3 space-y-0.5">
-        <p>{t('invoices.opened')}: {new Date(order.created_at).toLocaleString()}</p>
-        {order.paid_at && <p>{t('invoices.paid')}: {new Date(order.paid_at).toLocaleString()}</p>}
+        <p>{t('invoices.opened')}: {formatDateTime(order.created_at)}</p>
+        {order.paid_at && <p>{t('invoices.paid')}: {formatDateTime(order.paid_at)}</p>}
         <p>{t('invoices.servedBy')}: {invoice.opened_by ?? '—'}</p>
       </div>
       <div className="border-t border-b border-black py-1">

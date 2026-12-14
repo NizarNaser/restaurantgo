@@ -124,7 +124,7 @@ export default function StaffPage() {
         <button onClick={openCreate} className="btn btn-primary"><Plus size={18} className="ml-2" /> إضافة موظف</button>
       </div>
 
-      <div className="mt-6 card overflow-hidden">
+      <div className="mt-6 card overflow-x-auto">
         <table className="w-full text-right text-sm">
           <thead className="bg-gray-50 text-gray-500 border-b border-gray-200">
             <tr>

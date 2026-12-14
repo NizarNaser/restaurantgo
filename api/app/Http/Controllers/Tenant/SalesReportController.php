@@ -51,13 +51,13 @@ class SalesReportController extends Controller
                 ->first();
 
             return response()->json([
-                'from'          => $from->toDateString(),
-                'to'            => $to->toDateString(),
-                'mode'          => 'items',
-                'orders_count'  => (int) $rows->orders_count,
-                'items_sold'    => (int) $rows->items_sold,
-                'income'        => (float) $rows->income,
-                'discounts'     => null, // not attributable per line item
+                'from' => $from->copy()->setTimezone($this->restaurantTimezone())->toDateString(),
+                'to' => $to->copy()->setTimezone($this->restaurantTimezone())->toDateString(),
+                'mode' => 'items',
+                'orders_count' => (int) $rows->orders_count,
+                'items_sold' => (int) $rows->items_sold,
+                'income' => (float) $rows->income,
+                'discounts' => null, // not attributable per line item
                 'by_payment_method' => null, // same — payment is per order, not per line
                 'average_order' => $rows->orders_count > 0 ? Currency::round((float) $rows->income / $rows->orders_count, $currency) : 0,
             ]);
@@ -76,12 +76,12 @@ class SalesReportController extends Controller
         $discounts = (float) (clone $orders)->sum('discount_amount');
 
         return response()->json([
-            'from'          => $from->toDateString(),
-            'to'            => $to->toDateString(),
-            'mode'          => 'orders',
-            'orders_count'  => $ordersCount,
-            'income'        => $income,
-            'discounts'     => $discounts,
+            'from' => $from->copy()->setTimezone($this->restaurantTimezone())->toDateString(),
+            'to' => $to->copy()->setTimezone($this->restaurantTimezone())->toDateString(),
+            'mode' => 'orders',
+            'orders_count' => $ordersCount,
+            'income' => $income,
+            'discounts' => $discounts,
             'average_order' => $ordersCount > 0 ? Currency::round($income / $ordersCount, $currency) : 0,
             'by_payment_method' => Order::totalsByPaymentMethod($orders),
         ]);
@@ -105,10 +105,10 @@ class SalesReportController extends Controller
             ->get();
 
         return response()->json($rows->map(fn ($row) => [
-            'user_id'      => $row->opened_by_user_id,
-            'name'         => $row->openedBy?->name ?? 'Unknown',
+            'user_id' => $row->opened_by_user_id,
+            'name' => $row->openedBy?->name ?? 'Unknown',
             'orders_count' => (int) $row->orders_count,
-            'income'       => (float) $row->income,
+            'income' => (float) $row->income,
         ]));
     }
 
@@ -127,33 +127,38 @@ class SalesReportController extends Controller
             ->when($request->staff_id, fn ($q) => $q->where('opened_by_user_id', $request->staff_id))
             ->get(['created_at', 'total']);
 
-        $byBucket = $orders->groupBy(function (Order $order) use ($groupBy) {
+        $timezone = $this->restaurantTimezone();
+
+        $byBucket = $orders->groupBy(function (Order $order) use ($groupBy, $timezone) {
+            $local = $order->created_at->copy()->setTimezone($timezone);
+
             return match ($groupBy) {
-                'week'  => $order->created_at->startOfWeek()->toDateString(),
-                'month' => $order->created_at->format('Y-m-01'),
-                default => $order->created_at->toDateString(),
+                'week' => $local->startOfWeek()->toDateString(),
+                'month' => $local->format('Y-m-01'),
+                default => $local->toDateString(),
             };
         })->map(fn ($group) => (float) $group->sum('total'));
 
         $series = collect();
-        $cursor = $from->copy();
-        while ($cursor->lte($to)) {
+        $cursor = $from->copy()->setTimezone($timezone);
+        $end = $to->copy()->setTimezone($timezone);
+        while ($cursor->lte($end)) {
             $key = match ($groupBy) {
-                'week'  => $cursor->startOfWeek()->toDateString(),
+                'week' => $cursor->startOfWeek()->toDateString(),
                 'month' => $cursor->format('Y-m-01'),
                 default => $cursor->toDateString(),
             };
 
             if (! $series->contains('key', $key)) {
                 $series->push([
-                    'key'    => $key,
-                    'label'  => $groupBy === 'month' ? Carbon::parse($key)->translatedFormat('M Y') : Carbon::parse($key)->translatedFormat('M j'),
+                    'key' => $key,
+                    'label' => $groupBy === 'month' ? Carbon::parse($key)->translatedFormat('M Y') : Carbon::parse($key)->translatedFormat('M j'),
                     'income' => (float) ($byBucket[$key] ?? 0),
                 ]);
             }
 
             $cursor = match ($groupBy) {
-                'week'  => $cursor->addWeek(),
+                'week' => $cursor->addWeek(),
                 'month' => $cursor->addMonthNoOverflow(),
                 default => $cursor->addDay(),
             };
@@ -177,18 +182,35 @@ class SalesReportController extends Controller
             ->get(['id', 'table_number', 'hall_id']);
 
         return response()->json($tables->map(fn (Table $table) => [
-            'id'           => $table->id,
+            'id' => $table->id,
             'table_number' => $table->table_number,
-            'hall_name'    => $table->hall?->name,
+            'hall_name' => $table->hall?->name,
         ]));
     }
 
-    /** @return array{0: Carbon, 1: Carbon} */
+    /**
+     * The requested day range, as the restaurant's own days: "14.12" means
+     * midnight to midnight in its time zone, converted to UTC for querying
+     * (an order at 00:29 local time belongs to that day, not the one before).
+     *
+     * @return array{0: Carbon, 1: Carbon}
+     */
     private function resolveRange(Request $request): array
     {
-        $from = $request->query('from') ? Carbon::parse($request->query('from'))->startOfDay() : now()->startOfMonth();
-        $to = $request->query('to') ? Carbon::parse($request->query('to'))->endOfDay() : now()->endOfDay();
+        $timezone = $this->restaurantTimezone();
 
-        return [$from, $to];
+        $from = $request->query('from')
+            ? Carbon::parse($request->query('from'), $timezone)->startOfDay()
+            : Carbon::now($timezone)->startOfMonth();
+        $to = $request->query('to')
+            ? Carbon::parse($request->query('to'), $timezone)->endOfDay()
+            : Carbon::now($timezone)->endOfDay();
+
+        return [$from->utc(), $to->utc()];
+    }
+
+    private function restaurantTimezone(): string
+    {
+        return app('tenant')->timezone ?: config('app.timezone');
     }
 }

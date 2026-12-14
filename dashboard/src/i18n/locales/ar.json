@@ -82,7 +82,7 @@
       "round": "دائرية",
       "rectangle": "مستطيلة",
       "dragHint": "اسحب كل طاولة لتطابق موقعها الفعلي في الصالة. أخضر = شاغرة، أحمر = مشغولة.",
-      "noTablesAddOne": "لا توجد طاولات في هذه الصالة بعد — أضف واحدة من اليسار.",
+      "noTablesAddOne": "لا توجد طاولات في هذه الصالة بعد — أضف واحدة من نموذج «إضافة طاولة».",
       "createHallToStart": "أنشئ صالة للبدء.",
       "createHallFailed": "تعذّر إنشاء الصالة.",
       "createTableFailed": "تعذّر إنشاء الطاولة.",
@@ -285,7 +285,8 @@
     "title": "الصالات",
     "subtitle": "أخضر = شاغرة، أحمر = مشغولة. يتحدث تلقائيًا كل 15 ثانية.",
     "noHallsYet": "لم يتم إعداد أي صالة بعد.",
-    "noTablesYet": "لا توجد طاولات في هذه الصالة بعد."
+    "noTablesYet": "لا توجد طاولات في هذه الصالة بعد.",
+    "setUpHalls": "إعداد الصالات والطاولات"
   },
   "orders": {
     "title": "الطلبات",
@@ -537,7 +538,8 @@
     "hide": "إخفاء",
     "finish": "إنهاء",
     "start": "بدء",
-    "orderNumber": "طلب #{{id}}"
+    "orderNumber": "طلب #{{id}}",
+    "backToDashboard": "العودة إلى لوحة التحكم"
   },
   "qrCodes": {
     "title": "رموز QR للطاولات",
@@ -550,7 +552,11 @@
     "createFailed": "تعذّر إنشاء رمز QR.",
     "deleteConfirm": "حذف رمز QR هذا؟ ستتوقف النسخ المطبوعة عن العمل.",
     "noCodesYet": "لا توجد رموز QR للطاولات بعد — أضف واحدًا أعلاه.",
-    "scansCount": "{{count}} مسح"
+    "scansCount": "{{count}} مسح",
+    "chooseTable": "اختر طاولة",
+    "generateFromTables": "إنشاء رموز لكل الطاولات",
+    "generatedCount": "تم إنشاء {{count}} رمز QR من الطاولات.",
+    "allTablesHaveCodes": "كل الطاولات لديها رموز QR بالفعل."
   },
   "financial": {
     "title": "الماليات",
@@ -766,7 +772,7 @@
     "generalInformation": "معلومات عامة",
     "restaurantName": "اسم المطعم",
     "menuSlug": "رابط القائمة (URL)",
-    "slugCannotChange": "لا يمكن تغيير هذا الرابط بعد الإعداد.",
+    "slugCannotChange": "هذا هو العنوان الذي يستخدمه زبائنك، ولا يمكن تغييره.",
     "editingLanguage": "تعديل المحتوى بلغة",
     "missingTranslation": "لا تتوفر ترجمة لهذه اللغة بعد",
     "visitOrContact": "زوروا أو تواصلوا معنا",
@@ -857,7 +863,10 @@
     "deleteRestaurantDesc": "سيؤدي هذا إلى إيقاف مطعمك نهائيًا وإخفاء هوية جميع بيانات الموظفين والعملاء الشخصية. تُحفظ السجلات المالية بدون معرّفات شخصية للامتثال المحاسبي. لا يمكن التراجع عن هذا الإجراء.",
     "deleteRestaurantConfirmLabel": "اكتب \"{{slug}}\" للتأكيد",
     "deleteRestaurantButton": "حذف مطعمي",
-    "deleteRestaurantFailed": "تعذر حذف المطعم."
+    "deleteRestaurantFailed": "تعذر حذف المطعم.",
+    "timezoneSearch": "ابحث عن مدينة أو منطقة (مثل Berlin)",
+    "menuLink": "رابط القائمة العامة",
+    "openMenu": "فتح"
   },
   "articles": {
     "title": "المقالات",

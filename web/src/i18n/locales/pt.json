@@ -218,7 +218,9 @@
       "ownerName": "Seu nome completo",
       "email": "Endereço de e-mail",
       "password": "Senha",
-      "passwordConfirmation": "Confirmar senha"
+      "passwordConfirmation": "Confirmar senha",
+      "country": "País",
+      "currency": "Moeda"
     },
     "dashboardLanguage": {
       "label": "Idioma do painel de controle"

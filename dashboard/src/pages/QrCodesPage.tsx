@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { Loader2, QrCode as QrCodeIcon, Plus, Trash2, Printer, ScanLine } from 'lucide-react';
+import { Loader2, QrCode as QrCodeIcon, Plus, Trash2, Printer, ScanLine, Wand2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 
@@ -10,6 +10,12 @@ interface Branch {
   id: number;
   name: string;
   city: string | null;
+}
+
+interface TableOption {
+  id: number;
+  table_number: string;
+  hall_id: number;
 }
 
 interface QrCodeRecord {
@@ -31,16 +37,21 @@ export default function QrCodesPage() {
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [printingId, setPrintingId] = useState<number | null>(null);
+  const [tables, setTables] = useState<TableOption[]>([]);
+  const [generating, setGenerating] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [codesRes, branchesRes] = await Promise.all([
+      const [codesRes, branchesRes, tablesRes] = await Promise.all([
         api.get<QrCodeRecord[]>('/qr-codes'),
         api.get<Branch[]>('/branches'),
+        api.get<TableOption[]>('/tables').catch(() => ({ data: [] as TableOption[] })),
       ]);
       setCodes(codesRes.data);
       setBranches(branchesRes.data);
+      setTables(tablesRes.data);
       setBranchId((prev) => prev || branchesRes.data[0]?.id || '');
     } catch (err) {
       console.error('Failed to load QR codes', err);
@@ -80,6 +91,24 @@ export default function QrCodesPage() {
     }
   };
 
+  // Codes for every table already set up in Restaurant Setup — no retyping.
+  const handleGenerateFromTables = async () => {
+    setGenerating(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await api.post<QrCodeRecord[]>('/qr-codes/from-tables');
+      setCodes((prev) => [...res.data, ...prev]);
+      setNotice(res.data.length ? t('qrCodes.generatedCount', { count: res.data.length }) : t('qrCodes.allTablesHaveCodes'));
+    } catch (err: any) {
+      setError(err.response?.data?.message || t('qrCodes.createFailed'));
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const tableNumbers = [...new Set(tables.map((tb) => tb.table_number))];
+
   const handleDelete = async (id: number) => {
     if (!confirm(t('qrCodes.deleteConfirm'))) return;
     await api.delete(`/qr-codes/${id}`);
@@ -115,19 +144,40 @@ export default function QrCodesPage() {
         </div>
         <div>
           <label className="block text-xs font-medium text-gray-500 mb-1">{t('qrCodes.tableNumber')}</label>
-          <input
-            type="text"
-            required
-            placeholder={t('qrCodes.tableNumberPlaceholder')}
-            value={tableNumber}
-            onChange={(e) => setTableNumber(e.target.value)}
-            className="input w-32"
-          />
+          {tableNumbers.length > 0 ? (
+            <select
+              required
+              value={tableNumber}
+              onChange={(e) => setTableNumber(e.target.value)}
+              className="input bg-white w-40"
+            >
+              <option value="">{t('qrCodes.chooseTable')}</option>
+              {tableNumbers.map((number) => (
+                <option key={number} value={number}>{t('orders.tableNumber', { number })}</option>
+              ))}
+            </select>
+          ) : (
+            <input
+              type="text"
+              required
+              placeholder={t('qrCodes.tableNumberPlaceholder')}
+              value={tableNumber}
+              onChange={(e) => setTableNumber(e.target.value)}
+              className="input w-32"
+            />
+          )}
         </div>
         <button type="submit" disabled={creating || !branchId} className="btn btn-primary flex items-center gap-2">
           {creating ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
           {t('qrCodes.addTableQr')}
         </button>
+        {tables.length > 0 && (
+          <button type="button" onClick={handleGenerateFromTables} disabled={generating} className="btn btn-secondary border border-gray-200 flex items-center gap-2">
+            {generating ? <Loader2 size={16} className="animate-spin" /> : <Wand2 size={16} />}
+            {t('qrCodes.generateFromTables')}
+          </button>
+        )}
+        {notice && <p className="text-sm text-green-700 w-full">{notice}</p>}
         {error && <p className="text-sm text-red-500 w-full">{error}</p>}
       </form>
 

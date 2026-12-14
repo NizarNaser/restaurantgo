@@ -77,7 +77,8 @@
     "payCashOnDelivery": "代金引換（現金）",
     "payCashAtPickup": "受け取り時に現金払い",
     "cashDeliveryPaymentNote": "注文が届いたら配達員に現金でお支払いください。",
-    "cashPickupPaymentNote": "店舗で注文を受け取る際に現金でお支払いください。"
+    "cashPickupPaymentNote": "店舗で注文を受け取る際に現金でお支払いください。",
+    "onlineOrderingUnavailable": "このレストランはまだオンラインでの配達・テイクアウト注文を受け付けていません。テーブルのQRコードを読み取って店内で注文するか、レストランに直接お問い合わせください。"
   },
   "order": {
     "steps": {

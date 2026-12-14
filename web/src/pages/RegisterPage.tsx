@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import Reveal from '../components/Reveal';
 import { SUPPORTED_LOCALES } from '../i18n';
+import { COUNTRY_CODES, allCurrencies, browserCountry, browserTimeZone, currencyForCountry } from '../lib/regionDefaults';
+import { countryName } from '../lib/countryName';
 
 const RESTAURANT_SITE_URL = import.meta.env.VITE_RESTAURANT_SITE_URL || 'http://localhost:5173';
 // Matches the API's APP_BASE_DOMAIN (see SeoService::tenantBaseUrl) — unset
@@ -43,7 +45,7 @@ function formatMoney(amount: number, currency: string) {
 }
 
 export default function RegisterPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [step, setStep] = useState<'plan' | 'details'>('plan');
 
   const [plans, setPlans] = useState<PlanOption[]>([]);
@@ -60,6 +62,8 @@ export default function RegisterPage() {
     password: '',
     password_confirmation: '',
   });
+  const [country, setCountry] = useState(browserCountry);
+  const [currency, setCurrency] = useState(() => currencyForCountry(browserCountry()));
   const [locale, setLocale] = useState('en');
   const [supportedLocales, setSupportedLocales] = useState<string[]>(['en']);
   const [submitting, setSubmitting] = useState(false);
@@ -105,6 +109,9 @@ export default function RegisterPage() {
         ...form,
         locale,
         supported_locales: supportedLocales,
+        timezone: browserTimeZone(),
+        country: country || undefined,
+        currency,
         plan_id: selectedPlanId ?? undefined,
       });
       setSubmitted(true);
@@ -267,14 +274,40 @@ export default function RegisterPage() {
               {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name[0]}</p>}
             </div>
             <div>
-              <input name="email" type="email" required placeholder={t('register.fields.email')} className="input" value={form.email} onChange={handleChange} />
+              <input name="email" type="email" autoComplete="off" required placeholder={t('register.fields.email')} className="input" value={form.email} onChange={handleChange} />
               {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email[0]}</p>}
             </div>
             <div>
-              <input name="password" type="password" required placeholder={t('register.fields.password')} className="input" value={form.password} onChange={handleChange} />
+              <input name="password" type="password" autoComplete="new-password" required placeholder={t('register.fields.password')} className="input" value={form.password} onChange={handleChange} />
               {errors.password && <p className="text-xs text-red-500 mt-1">{errors.password[0]}</p>}
             </div>
-            <input name="password_confirmation" type="password" required placeholder={t('register.fields.passwordConfirmation')} className="input" value={form.password_confirmation} onChange={handleChange} />
+            <input name="password_confirmation" type="password" autoComplete="new-password" required placeholder={t('register.fields.passwordConfirmation')} className="input" value={form.password_confirmation} onChange={handleChange} />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('register.fields.country')}</label>
+                <select
+                  className="input bg-white w-full"
+                  required
+                  value={country}
+                  onChange={(e) => { setCountry(e.target.value); setCurrency(currencyForCountry(e.target.value)); }}
+                >
+                  <option value="">—</option>
+                  {COUNTRY_CODES
+                    .map((code) => ({ code, name: countryName(code, i18n.language) }))
+                    .sort((a, b) => a.name.localeCompare(b.name, i18n.language))
+                    .map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+                </select>
+                {errors.country && <p className="text-xs text-red-500 mt-1">{errors.country[0]}</p>}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('register.fields.currency')}</label>
+                <select className="input bg-white w-full" required value={currency} onChange={(e) => setCurrency(e.target.value)}>
+                  {allCurrencies().map((code) => <option key={code} value={code}>{code}</option>)}
+                </select>
+                {errors.currency && <p className="text-xs text-red-500 mt-1">{errors.currency[0]}</p>}
+              </div>
+            </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">{t('register.dashboardLanguage.label')}</label>

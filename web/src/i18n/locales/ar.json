@@ -218,7 +218,9 @@
       "ownerName": "اسمك الكامل",
       "email": "البريد الإلكتروني",
       "password": "كلمة المرور",
-      "passwordConfirmation": "تأكيد كلمة المرور"
+      "passwordConfirmation": "تأكيد كلمة المرور",
+      "country": "الدولة",
+      "currency": "العملة"
     },
     "dashboardLanguage": {
       "label": "لغة لوحة التحكم"

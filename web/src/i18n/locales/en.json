@@ -218,7 +218,9 @@
       "ownerName": "Your full name",
       "email": "Email address",
       "password": "Password",
-      "passwordConfirmation": "Confirm password"
+      "passwordConfirmation": "Confirm password",
+      "country": "Country",
+      "currency": "Currency"
     },
     "dashboardLanguage": {
       "label": "Dashboard language"

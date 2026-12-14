@@ -77,7 +77,8 @@
     "payCashOnDelivery": "Espèces à la livraison",
     "payCashAtPickup": "Espèces au retrait",
     "cashDeliveryPaymentNote": "Payez le livreur en espèces à l'arrivée de votre commande.",
-    "cashPickupPaymentNote": "Payez en espèces lorsque vous récupérez votre commande au restaurant."
+    "cashPickupPaymentNote": "Payez en espèces lorsque vous récupérez votre commande au restaurant.",
+    "onlineOrderingUnavailable": "Ce restaurant n'accepte pas encore les commandes en ligne à livrer ou à emporter. Vous pouvez commander sur place en scannant le QR code de votre table, ou contacter directement le restaurant."
   },
   "order": {
     "steps": {

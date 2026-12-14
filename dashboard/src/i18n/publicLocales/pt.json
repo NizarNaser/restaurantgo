@@ -77,7 +77,8 @@
     "payCashOnDelivery": "Dinheiro na entrega",
     "payCashAtPickup": "Dinheiro na retirada",
     "cashDeliveryPaymentNote": "Pague o entregador em dinheiro quando o pedido chegar.",
-    "cashPickupPaymentNote": "Pague em dinheiro ao retirar seu pedido no restaurante."
+    "cashPickupPaymentNote": "Pague em dinheiro ao retirar seu pedido no restaurante.",
+    "onlineOrderingUnavailable": "Este restaurante ainda não aceita pedidos online para entrega ou retirada. Você pode pedir no restaurante escaneando o QR code da mesa ou entrar em contato diretamente com o restaurante."
   },
   "order": {
     "steps": {

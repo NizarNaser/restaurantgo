@@ -218,7 +218,9 @@
       "ownerName": "お名前（フルネーム）",
       "email": "メールアドレス",
       "password": "パスワード",
-      "passwordConfirmation": "パスワード（確認）"
+      "passwordConfirmation": "パスワード（確認）",
+      "country": "国",
+      "currency": "通貨"
     },
     "dashboardLanguage": {
       "label": "コントロールパネルの言語"

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import Modal from '../components/Modal';
 import RecipeEditor, { type RecipeLineDraft } from '../components/RecipeEditor';
+import { formatDateTime } from '../lib/datetime';
 
 // ── Shared types ──────────────────────────────────────────────
 
@@ -397,7 +398,7 @@ function MovementsTab() {
             <tbody className="divide-y divide-gray-100">
               {movements.map((m) => (
                 <tr key={m.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3">{new Date(m.occurred_at).toLocaleString()}</td>
+                  <td className="px-4 py-3">{formatDateTime(m.occurred_at)}</td>
                   <td className="px-4 py-3 font-medium text-gray-900">{m.stockable?.name ?? '—'}</td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${m.type === 'in' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>

@@ -77,7 +77,8 @@
     "payCashOnDelivery": "Cash on delivery",
     "payCashAtPickup": "Cash at pickup",
     "cashDeliveryPaymentNote": "Pay the driver in cash when your order arrives.",
-    "cashPickupPaymentNote": "Pay in cash when you pick up your order at the restaurant."
+    "cashPickupPaymentNote": "Pay in cash when you pick up your order at the restaurant.",
+    "onlineOrderingUnavailable": "This restaurant doesn't take delivery or pickup orders online yet. You can order at the restaurant by scanning the QR code on your table, or contact the restaurant directly."
   },
   "order": {
     "steps": {

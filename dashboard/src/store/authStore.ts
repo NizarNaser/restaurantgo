@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import api from '../api/axios';
+import { setRestaurantTimeZone } from '../lib/datetime';
 
 interface User {
   id: number;
@@ -8,6 +9,7 @@ interface User {
   tenant_id: number | null;
   locale: string;
   timezone: string;
+  tenant_timezone?: string | null;
   avatar: string | null;
   permissions?: string[];
   roles?: string[];
@@ -83,3 +85,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   hasPermission: (permission: string) => get().user?.permissions?.includes(permission) ?? false,
   hasRole: (role: string) => get().user?.roles?.includes(role) ?? false,
 }));
+
+// Keep date formatting in the logged-in restaurant's time zone.
+useAuthStore.subscribe((state) => setRestaurantTimeZone(state.user?.tenant_timezone));

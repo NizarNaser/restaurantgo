@@ -25,7 +25,7 @@ export default function PaymentsPage() {
     <div>
       <h1 className="text-2xl font-bold text-gray-900">الدفعات والاشتراكات</h1>
 
-      <div className="mt-6 card overflow-hidden">
+      <div className="mt-6 card overflow-x-auto">
         <table className="w-full text-right text-sm">
           <thead className="bg-gray-50 text-gray-500 border-b border-gray-200">
             <tr>

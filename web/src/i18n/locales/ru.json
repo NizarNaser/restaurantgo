@@ -218,7 +218,9 @@
       "ownerName": "Ваше полное имя",
       "email": "Электронная почта",
       "password": "Пароль",
-      "passwordConfirmation": "Подтверждение пароля"
+      "passwordConfirmation": "Подтверждение пароля",
+      "country": "Страна",
+      "currency": "Валюта"
     },
     "dashboardLanguage": {
       "label": "Язык панели управления"

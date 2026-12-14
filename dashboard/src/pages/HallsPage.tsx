@@ -1,8 +1,10 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Loader2, Armchair } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
+import { useAuthStore } from '../store/authStore';
+import { formatTime } from '../lib/datetime';
 
 interface HallRecord {
   id: number;
@@ -31,7 +33,7 @@ const POLL_INTERVAL_MS = 15000;
 
 function formatOpenedAt(iso: string | null): string {
   if (!iso) return '';
-  return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return formatTime(iso, { hour: '2-digit', minute: '2-digit' });
 }
 
 function FloorTableBox({ table, onClick }: { table: FloorTable; onClick: () => void }) {
@@ -68,6 +70,7 @@ function FloorTableBox({ table, onClick }: { table: FloorTable; onClick: () => v
 export default function HallsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const hasPermission = useAuthStore((s) => s.hasPermission);
   const [halls, setHalls] = useState<HallRecord[]>([]);
   const [activeHallId, setActiveHallId] = useState<number | null>(null);
   const [tables, setTables] = useState<FloorTable[]>([]);
@@ -117,6 +120,13 @@ export default function HallsPage() {
         <div className="bg-white rounded-xl border border-gray-200 p-12 text-center text-gray-400">
           <Armchair size={32} className="mx-auto mb-3 text-gray-300" />
           {t('halls.noHallsYet')}
+          {hasPermission('manage halls') && (
+            <div className="mt-4">
+              <Link to="/restaurant-setup" className="btn btn-primary inline-flex items-center gap-2 text-sm">
+                {t('halls.setUpHalls')}
+              </Link>
+            </div>
+          )}
         </div>
       ) : (
         <>

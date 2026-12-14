@@ -3,6 +3,7 @@ import { TrendingUp, DollarSign, Receipt, Percent, Loader2, Banknote, CreditCard
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
+import { formatDateTime } from '../lib/datetime';
 
 interface SummaryReport {
   mode: 'orders' | 'items';
@@ -174,7 +175,7 @@ export default function SalesDashboardPage() {
             <label className="block text-xs text-gray-500 mb-1">{t('salesDashboard.shift')}</label>
             <select className="input text-sm bg-white" value={shiftId} onChange={(e) => setShiftId(e.target.value)}>
               <option value="">{t('common.all')}</option>
-              {shifts.map((s) => <option key={s.id} value={s.id}>{new Date(s.opened_at).toLocaleString()}</option>)}
+              {shifts.map((s) => <option key={s.id} value={s.id}>{formatDateTime(s.opened_at)}</option>)}
             </select>
           </div>
         )}

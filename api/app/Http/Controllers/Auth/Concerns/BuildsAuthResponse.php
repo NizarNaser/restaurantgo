@@ -35,6 +35,8 @@ trait BuildsAuthResponse
             'roles' => $user->getRoleNames(),
             'permissions' => $user->getAllPermissions()->pluck('name'),
             'tenant_id' => $user->tenant_id,
+            // Dashboards show times in the restaurant's zone, not the browser's.
+            'tenant_timezone' => $user->tenant?->timezone,
         ];
     }
 

@@ -77,7 +77,8 @@
     "payCashOnDelivery": "Kapıda nakit",
     "payCashAtPickup": "Gel alırken nakit",
     "cashDeliveryPaymentNote": "Siparişiniz geldiğinde kuryeye nakit ödeyin.",
-    "cashPickupPaymentNote": "Siparişinizi restorandan alırken nakit ödeyin."
+    "cashPickupPaymentNote": "Siparişinizi restorandan alırken nakit ödeyin.",
+    "onlineOrderingUnavailable": "Bu restoran henüz çevrimiçi teslimat veya gel-al siparişi almıyor. Masanızdaki QR kodu tarayarak restoranda sipariş verebilir ya da restoranla doğrudan iletişime geçebilirsiniz."
   },
   "order": {
     "steps": {
