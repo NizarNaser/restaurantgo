@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { floorCanvasStyle } from '../lib/floorPlan';
 import { DndContext, useDraggable, type DragEndEvent } from '@dnd-kit/core';
 import { Plus, Loader2, Trash2, Armchair, Layers, Printer as PrinterIcon, UserPlus, CreditCard } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -284,15 +285,17 @@ function HallsTab() {
           <p className="text-xs text-gray-400 mb-3">{t('restaurantSetup.halls.dragHint')}</p>
           {activeHallId ? (
             <DndContext onDragEnd={handleDragEnd}>
-              <div className="relative w-full h-[520px] bg-gray-50 border border-dashed border-gray-300 rounded-xl overflow-hidden">
-                {tables.map((tbl) => (
-                  <DraggableTable key={tbl.id} table={tbl} onOpenDelete={handleDeleteTable} />
-                ))}
-                {tables.length === 0 && (
-                  <p className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">
-                    {t('restaurantSetup.halls.noTablesAddOne')}
-                  </p>
-                )}
+              <div dir="ltr" className="w-full h-[60dvh] sm:h-[520px] bg-gray-50 border border-dashed border-gray-300 rounded-xl overflow-auto">
+                <div style={floorCanvasStyle(tables)}>
+                  {tables.map((tbl) => (
+                    <DraggableTable key={tbl.id} table={tbl} onOpenDelete={handleDeleteTable} />
+                  ))}
+                  {tables.length === 0 && (
+                    <p dir="auto" className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">
+                      {t('restaurantSetup.halls.noTablesAddOne')}
+                    </p>
+                  )}
+                </div>
               </div>
             </DndContext>
           ) : (

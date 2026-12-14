@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Loader2, Armchair } from 'lucide-react';
+import { floorCanvasStyle } from '../lib/floorPlan';
 import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import { useAuthStore } from '../store/authStore';
@@ -145,15 +146,19 @@ export default function HallsPage() {
           </div>
 
           <div className="bg-white rounded-xl border border-gray-200 p-4">
-            <div className="relative w-full h-[560px] bg-gray-50 border border-dashed border-gray-300 rounded-xl overflow-hidden">
-              {tables.map((t) => (
-                <FloorTableBox key={t.id} table={t} onClick={() => openTable(t)} />
-              ))}
-              {tables.length === 0 && (
-                <p className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">
-                  {t('halls.noTablesYet')}
-                </p>
-              )}
+            {/* dir="ltr": positions are physical left/top pixels from the
+                editor, so the scroll origin must stay top-left in Arabic too. */}
+            <div dir="ltr" className="w-full h-[60dvh] sm:h-[560px] bg-gray-50 border border-dashed border-gray-300 rounded-xl overflow-auto">
+              <div style={floorCanvasStyle(tables)}>
+                {tables.map((t) => (
+                  <FloorTableBox key={t.id} table={t} onClick={() => openTable(t)} />
+                ))}
+                {tables.length === 0 && (
+                  <p dir="auto" className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">
+                    {t('halls.noTablesYet')}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </>
