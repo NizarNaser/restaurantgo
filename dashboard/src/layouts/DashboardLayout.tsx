@@ -58,7 +58,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </div>
         <span className="text-xl font-bold text-gray-800 flex-1">{APP_NAME}</span>
         {onNavigate && (
-          <button onClick={onNavigate} className="text-gray-400 hover:text-gray-700" aria-label="Close menu">
+          <button onClick={onNavigate} className="text-gray-400 hover:text-gray-700" aria-label={t('nav.closeMenu')}>
             <X size={22} />
           </button>
         )}
@@ -102,6 +102,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export default function DashboardLayout() {
+  const { t } = useTranslation();
   const { user, isAuthenticated, fetchUser, hasRole } = useAuthStore();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
@@ -155,7 +156,7 @@ export default function DashboardLayout() {
             <button
               onClick={() => setMobileNavOpen(true)}
               className="md:hidden text-gray-500 hover:text-gray-800 shrink-0"
-              aria-label="Open menu"
+              aria-label={t('nav.openMenu')}
             >
               <Menu size={22} />
             </button>
@@ -177,7 +178,7 @@ export default function DashboardLayout() {
         </div>
       </main>
 
-      <AssistantWidget />
+      <AssistantWidget hidden={mobileNavOpen} />
       <ShiftGate />
     </div>
   );

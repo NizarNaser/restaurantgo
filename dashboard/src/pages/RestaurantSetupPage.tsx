@@ -631,9 +631,9 @@ function StaffAccountsTab() {
       <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title={t('restaurantSetup.staff.addAccount')}>
         <form onSubmit={handleAdd} className="space-y-3">
           <input type="text" required placeholder={t('restaurantSetup.staff.fullNamePlaceholder')} className="input w-full" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <input type="email" required placeholder={t('restaurantSetup.staff.emailPlaceholder')} className="input w-full" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-          <input type="password" required placeholder={t('login.password')} className="input w-full" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-          <input type="password" required placeholder={t('settings.confirmNewPassword')} className="input w-full" value={form.password_confirmation} onChange={(e) => setForm({ ...form, password_confirmation: e.target.value })} />
+          <input type="email" autoComplete="off" required placeholder={t('restaurantSetup.staff.emailPlaceholder')} className="input w-full" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <input type="password" autoComplete="new-password" required placeholder={t('login.password')} className="input w-full" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          <input type="password" autoComplete="new-password" required placeholder={t('settings.confirmNewPassword')} className="input w-full" value={form.password_confirmation} onChange={(e) => setForm({ ...form, password_confirmation: e.target.value })} />
           <select className="input w-full bg-white" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
             {ASSIGNABLE_ROLES.map((r) => <option key={r} value={r}>{t(`restaurantSetup.roles.${r}`, { defaultValue: roleLabel(r) })}</option>)}
           </select>

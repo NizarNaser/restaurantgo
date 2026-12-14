@@ -243,5 +243,10 @@
   },
   "betaBanner": {
     "message": "🚧 {{appName}} está actualmente en versión beta: algunas funciones aún pueden cambiar. ¡Gracias por probarlo!"
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "body": "La página que buscas no existe o se ha movido.",
+    "back": "Volver al inicio"
   }
 }

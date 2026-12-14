@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Loader2, ShieldCheck } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
@@ -19,6 +20,7 @@ export default function ApprovalModal({
   title: string;
   onApprove: (credential: { password?: string; access_code?: string }) => Promise<void>;
 }) {
+  const { t } = useTranslation();
   const hasRole = useAuthStore((s) => s.hasRole);
   const canUseOwnPassword = hasRole('owner') || hasRole('manager');
   const [tab, setTab] = useState<'password' | 'code'>(canUseOwnPassword ? 'password' : 'code');
@@ -34,7 +36,7 @@ export default function ApprovalModal({
       await onApprove(tab === 'password' ? { password: value } : { access_code: value });
       setValue('');
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Could not verify this credential.');
+      setError(err.response?.data?.message || t('approval.verifyFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -44,26 +46,26 @@ export default function ApprovalModal({
     <Modal isOpen={isOpen} onClose={onClose} title={title}>
       <form onSubmit={handleSubmit} className="space-y-3">
         <p className="text-xs text-gray-400 flex items-center gap-1.5">
-          <ShieldCheck size={14} /> Requires an owner or manager's approval.
+          <ShieldCheck size={14} /> {t('approval.required')}
         </p>
         {canUseOwnPassword && (
           <div className="flex border-b border-gray-200 mb-2">
-            <button type="button" onClick={() => setTab('password')} className={`px-3 py-1.5 text-xs font-medium ${tab === 'password' ? 'text-[#ff4757] border-b-2 border-[#ff4757]' : 'text-gray-500'}`}>My password</button>
-            <button type="button" onClick={() => setTab('code')} className={`px-3 py-1.5 text-xs font-medium ${tab === 'code' ? 'text-[#ff4757] border-b-2 border-[#ff4757]' : 'text-gray-500'}`}>Access code</button>
+            <button type="button" onClick={() => setTab('password')} className={`px-3 py-1.5 text-xs font-medium ${tab === 'password' ? 'text-[#ff4757] border-b-2 border-[#ff4757]' : 'text-gray-500'}`}>{t('approval.myPassword')}</button>
+            <button type="button" onClick={() => setTab('code')} className={`px-3 py-1.5 text-xs font-medium ${tab === 'code' ? 'text-[#ff4757] border-b-2 border-[#ff4757]' : 'text-gray-500'}`}>{t('approval.accessCode')}</button>
           </div>
         )}
         <input
           type={tab === 'password' ? 'password' : 'text'}
           required
           autoFocus
-          placeholder={tab === 'password' ? 'Your password' : "Owner/manager's access code"}
+          placeholder={tab === 'password' ? t('approval.passwordPlaceholder') : t('approval.codePlaceholder')}
           className="input w-full"
           value={value}
           onChange={(e) => setValue(e.target.value)}
         />
         {error && <p className="text-xs text-red-500">{error}</p>}
         <button type="submit" disabled={submitting} className="btn btn-primary w-full flex items-center justify-center gap-2">
-          {submitting ? <Loader2 size={16} className="animate-spin" /> : 'Approve'}
+          {submitting ? <Loader2 size={16} className="animate-spin" /> : t('approval.approve')}
         </button>
       </form>
     </Modal>

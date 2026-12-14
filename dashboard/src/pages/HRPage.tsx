@@ -426,7 +426,7 @@ function EmployeesTab({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">{t('hr.email')}</label>
-              <input type="email" name="email" className="input w-full" value={formData.email} onChange={handleInputChange} />
+              <input type="email" autoComplete="off" name="email" className="input w-full" value={formData.email} onChange={handleInputChange} />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">{t('hr.baseSalary')}</label>
@@ -475,12 +475,12 @@ function EmployeesTab({
                   <div />
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">{t('hr.account.newPassword')}</label>
-                    <input type="password" className="input w-full" value={accountForm.password} onChange={(e) => setAccountField('password', e.target.value)} />
+                    <input type="password" autoComplete="new-password" className="input w-full" value={accountForm.password} onChange={(e) => setAccountField('password', e.target.value)} />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">{t('settings.confirmNewPassword')}</label>
                     <input
-                      type="password" className="input w-full"
+                      type="password" autoComplete="new-password" className="input w-full"
                       value={accountForm.password_confirmation} onChange={(e) => setAccountField('password_confirmation', e.target.value)}
                       required={!!accountForm.password}
                     />
@@ -497,7 +497,7 @@ function EmployeesTab({
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">{t('hr.email')}</label>
-                      <input type="email" required className="input w-full" value={accountForm.email} onChange={(e) => setAccountField('email', e.target.value)} />
+                      <input type="email" autoComplete="off" required className="input w-full" value={accountForm.email} onChange={(e) => setAccountField('email', e.target.value)} />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">{t('hr.account.role')}</label>
@@ -509,11 +509,11 @@ function EmployeesTab({
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">{t('login.password')}</label>
-                      <input type="password" required className="input w-full" value={accountForm.password} onChange={(e) => setAccountField('password', e.target.value)} />
+                      <input type="password" autoComplete="new-password" required className="input w-full" value={accountForm.password} onChange={(e) => setAccountField('password', e.target.value)} />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">{t('settings.confirmNewPassword')}</label>
-                      <input type="password" required className="input w-full" value={accountForm.password_confirmation} onChange={(e) => setAccountField('password_confirmation', e.target.value)} />
+                      <input type="password" autoComplete="new-password" required className="input w-full" value={accountForm.password_confirmation} onChange={(e) => setAccountField('password_confirmation', e.target.value)} />
                     </div>
                   </div>
                 )}

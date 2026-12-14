@@ -57,7 +57,7 @@ describe('tenant isolation', function () {
         'order status' => ['PUT', fn ($t) => "/api/orders/{$t->otherOrder->id}", ['status' => 'cancelled']],
         'invoice reversal' => ['POST', fn ($t) => "/api/orders/{$t->otherOrder->id}/reverse", ['reason' => 'Not mine']],
         'menu item read' => ['GET', fn ($t) => "/api/menu/items/{$t->otherItem->id}", []],
-        'menu item update' => ['PUT', fn ($t) => "/api/menu/items/{$t->otherItem->id}", ['menu_category_id' => $t->otherItem->menu_category_id]],
+        'menu item update' => ['PUT', fn ($t) => "/api/menu/items/{$t->otherItem->id}", ['name' => 'Hijacked']],
         'menu item delete' => ['DELETE', fn ($t) => "/api/menu/items/{$t->otherItem->id}", []],
         'customer card edit' => ['PUT', fn ($t) => "/api/discount-cards/{$t->otherCustomer->id}", ['customer_name' => 'Hijacked']],
         'customer card del' => ['DELETE', fn ($t) => "/api/discount-cards/{$t->otherCustomer->id}", []],

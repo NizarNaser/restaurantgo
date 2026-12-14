@@ -243,5 +243,10 @@
   },
   "betaBanner": {
     "message": "🚧 {{appName}} läuft derzeit im Testbetrieb (Beta) — einige Funktionen können sich noch ändern. Danke fürs Ausprobieren!"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+    "back": "Zur Startseite"
   }
 }

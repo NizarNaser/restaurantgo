@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Loader2, X, Search, Plus, Minus, Trash2, ScanLine } from 'lucide-react';
 import api from '../api/axios';
@@ -42,6 +43,7 @@ export default function NewOrderModal({
   onClose: () => void;
   onCreated: () => void;
 }) {
+  const { t } = useTranslation();
   const [branches, setBranches] = useState<Branch[]>([]);
   const [menuItems, setMenuItems] = useState<MenuItemOption[]>([]);
   const [qrCodes, setQrCodes] = useState<QrCodeRecord[]>([]);
@@ -124,7 +126,7 @@ export default function NewOrderModal({
       });
       onCreated();
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Could not create the order.');
+      setError(err.response?.data?.message || t('newOrder.createFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -134,8 +136,8 @@ export default function NewOrderModal({
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between p-5 border-b border-gray-100">
-          <h2 className="text-lg font-bold text-gray-900">New order for a table</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-700" aria-label="Close">
+          <h2 className="text-lg font-bold text-gray-900">{t('newOrder.title')}</h2>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-700" aria-label={t('newOrder.close')}>
             <X size={20} />
           </button>
         </div>
@@ -152,29 +154,29 @@ export default function NewOrderModal({
                 onClick={() => setShowScanner(true)}
                 className="btn btn-secondary border border-gray-200 text-sm flex items-center gap-2 w-full justify-center"
               >
-                <ScanLine size={16} /> Scan table QR code instead
+                <ScanLine size={16} /> {t('newOrder.scanInstead')}
               </button>
               {scanError && <p className="text-xs text-red-500 mt-1">{scanError}</p>}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1">Branch</label>
+                <label className="block text-xs font-medium text-gray-500 mb-1">{t('newOrder.branch')}</label>
                 <select value={branchId} onChange={(e) => setBranchId(e.target.value ? Number(e.target.value) : '')} className="input bg-white w-full">
                   {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1">Table number</label>
+                <label className="block text-xs font-medium text-gray-500 mb-1">{t('newOrder.tableNumber')}</label>
                 <input type="text" required value={tableNumber} onChange={(e) => setTableNumber(e.target.value)} placeholder="e.g. 12" className="input w-full" />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1">Add items</label>
+              <label className="block text-xs font-medium text-gray-500 mb-1">{t('newOrder.addItems')}</label>
               <div className="relative mb-2">
                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input type="text" placeholder="Search menu items..." value={search} onChange={(e) => setSearch(e.target.value)} className="input w-full pl-9" />
+                <input type="text" placeholder={t('newOrder.searchItems')} value={search} onChange={(e) => setSearch(e.target.value)} className="input w-full pl-9" />
               </div>
               <div className="border border-gray-200 rounded-lg max-h-40 overflow-y-auto divide-y divide-gray-100">
                 {filteredItems.map((item) => (
@@ -192,7 +194,7 @@ export default function NewOrderModal({
                   </button>
                 ))}
                 {filteredItems.length === 0 && (
-                  <p className="px-3 py-3 text-sm text-gray-400">No items found.</p>
+                  <p className="px-3 py-3 text-sm text-gray-400">{t('newOrder.noItems')}</p>
                 )}
               </div>
             </div>
@@ -218,17 +220,17 @@ export default function NewOrderModal({
                   </div>
                 ))}
                 <div className="flex justify-between px-3 py-2 font-semibold text-gray-900 text-sm">
-                  <span>Total</span>
+                  <span>{t('newOrder.total')}</span>
                   <span>{subtotal.toFixed(2)}</span>
                 </div>
               </div>
             )}
 
             <div className="grid grid-cols-2 gap-3">
-              <input type="text" placeholder="Customer name (optional)" value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="input w-full" />
-              <input type="tel" placeholder="Phone (optional)" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} className="input w-full" />
+              <input type="text" placeholder={t('newOrder.customerName')} value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="input w-full" />
+              <input type="tel" placeholder={t('newOrder.phone')} value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} className="input w-full" />
             </div>
-            <textarea placeholder="Notes (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} className="input w-full h-16" />
+            <textarea placeholder={t('newOrder.notes')} value={notes} onChange={(e) => setNotes(e.target.value)} className="input w-full h-16" />
 
             {error && <p className="text-sm text-red-500">{error}</p>}
           </div>
@@ -241,15 +243,15 @@ export default function NewOrderModal({
             onClick={handleSubmit}
             className="btn btn-primary w-full flex items-center justify-center gap-2"
           >
-            {submitting ? <Loader2 size={18} className="animate-spin" /> : `Create order · ${subtotal.toFixed(2)}`}
+            {submitting ? <Loader2 size={18} className="animate-spin" /> : t('newOrder.create', { amount: subtotal.toFixed(2) })}
           </button>
         </div>
       </div>
 
       {showScanner && (
         <QrScannerModal
-          title="Scan the table's QR code"
-          hint="Point the camera at the QR code printed on the table."
+          title={t('newOrder.scanTitle')}
+          hint={t('newOrder.scanHint')}
           onScan={handleScan}
           onClose={() => setShowScanner(false)}
         />

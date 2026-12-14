@@ -19,7 +19,10 @@
     "translations": "Translations",
     "inventory": "Inventory",
     "settings": "Settings",
-    "logout": "Logout"
+    "logout": "Logout",
+    "closeMenu": "Close menu",
+    "openMenu": "Open menu",
+    "language": "Language"
   },
   "login": {
     "welcomeBack": "Welcome Back",
@@ -932,5 +935,76 @@
     "startFailed": "Could not start translation, please try again.",
     "onlyOneLanguage": "Only one language is enabled — add more in Settings to see translation coverage here.",
     "defaultLanguage": "Default language"
+  },
+  "shiftGate": {
+    "title": "Start a new shift?",
+    "description": "No work shift is currently open. Opening one groups today's sales together for reporting.",
+    "notNow": "Not now",
+    "start": "Start shift"
+  },
+  "reservations": {
+    "title": "Reservations",
+    "subtitle": "Table and event bookings coming in from your restaurant's public page.",
+    "allStatuses": "All statuses",
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "empty": "No reservations yet.",
+    "emptyWithStatus": "No reservations with status \"{{status}}\" yet.",
+    "updateFailed": "Failed to update the reservation.",
+    "columns": {
+      "guest": "Guest",
+      "when": "When",
+      "party": "Party",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "actions": {
+      "confirm": "Confirm",
+      "complete": "Mark completed",
+      "cancel": "Cancel"
+    }
+  },
+  "errorFallback": {
+    "title": "Something went wrong",
+    "body": "The page ran into an unexpected error. Try reloading — if it keeps happening, contact support.",
+    "reload": "Reload page"
+  },
+  "approval": {
+    "verifyFailed": "Could not verify this credential.",
+    "myPassword": "My password",
+    "accessCode": "Access code",
+    "passwordPlaceholder": "Your password",
+    "codePlaceholder": "Owner/manager's access code",
+    "approve": "Approve",
+    "required": "Requires an owner or manager's approval."
+  },
+  "assistant": {
+    "unreachable": "Could not reach the assistant, please try again.",
+    "close": "Close",
+    "placeholder": "Ask a question...",
+    "send": "Send",
+    "toggle": "Toggle assistant"
+  },
+  "newOrder": {
+    "createFailed": "Could not create the order.",
+    "title": "New order for a table",
+    "close": "Close",
+    "scanInstead": "Scan table QR code instead",
+    "branch": "Branch",
+    "tableNumber": "Table number",
+    "addItems": "Add items",
+    "searchItems": "Search menu items...",
+    "noItems": "No items found.",
+    "total": "Total",
+    "customerName": "Customer name (optional)",
+    "phone": "Phone (optional)",
+    "notes": "Notes (optional)",
+    "create": "Create order · {{amount}}",
+    "scanTitle": "Scan the table's QR code",
+    "scanHint": "Point the camera at the QR code printed on the table."
   }
 }

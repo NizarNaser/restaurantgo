@@ -1,4 +1,6 @@
+import { useTranslation } from 'react-i18next';
 export default function ErrorFallback() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen flex flex-col items-center justify-center text-center px-6">
       <div className="bg-[#ff4757] p-3 rounded-xl text-white mb-4 shadow-lg shadow-red-200">
@@ -8,15 +10,15 @@ export default function ErrorFallback() {
           <line x1="12" y1="17" x2="12.01" y2="17" />
         </svg>
       </div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">Something went wrong</h1>
+      <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('errorFallback.title')}</h1>
       <p className="text-gray-500 mb-8 max-w-sm">
-        The page ran into an unexpected error. Try reloading — if it keeps happening, contact support.
+        {t('errorFallback.body')}
       </p>
       <button
         onClick={() => window.location.reload()}
         className="px-5 py-2.5 rounded-lg bg-[#ff4757] text-white font-medium hover:bg-red-600 transition-colors"
       >
-        Reload page
+        {t('errorFallback.reload')}
       </button>
     </div>
   );

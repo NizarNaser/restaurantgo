@@ -755,7 +755,7 @@ export default function PublicMenuPage() {
         />
       )}
 
-      {slug && <MenuAssistantWidget slug={slug} />}
+      {slug && <MenuAssistantWidget slug={slug} liftBy={cartItems.length > 0 ? 64 : 0} />}
     </div>
   );
 }

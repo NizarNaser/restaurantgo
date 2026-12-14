@@ -7,7 +7,7 @@ const LANGUAGES: { code: string; label: string }[] = [
 ];
 
 export default function LanguageSwitcher() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   return (
     <label className="flex items-center gap-1.5 text-sm text-gray-500">
@@ -16,7 +16,7 @@ export default function LanguageSwitcher() {
         value={i18n.resolvedLanguage}
         onChange={(e) => i18n.changeLanguage(e.target.value)}
         className="bg-transparent border-0 text-sm text-gray-600 focus:outline-none cursor-pointer"
-        aria-label="Language"
+        aria-label={t('nav.language')}
       >
         {LANGUAGES.map((l) => (
           <option key={l.code} value={l.code}>{l.label}</option>

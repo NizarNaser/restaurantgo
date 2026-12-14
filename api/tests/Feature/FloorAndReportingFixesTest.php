@@ -53,11 +53,12 @@ describe('tables', function () {
         expect([$first['pos_x'], $first['pos_y']])->not->toBe([$second['pos_x'], $second['pos_y']]);
     });
 
-    it('does not accept another restaurant\'s hall', function () {
+    it('does not move a table into another restaurant\'s hall', function () {
         $other = Tenant::create(['name' => 'Other', 'slug' => 'other-floor', 'subdomain' => 'other-floor', 'plan_id' => $this->tenant->plan_id, 'status' => 'active', 'default_locale' => 'en']);
         $foreignHall = Hall::create(['tenant_id' => $other->id, 'name' => 'Foreign']);
+        $tableId = $this->postJson('/api/tables', ['hall_id' => $this->hall->id, 'table_number' => '1'])->assertCreated()->json('id');
 
-        $this->postJson('/api/tables', ['hall_id' => $foreignHall->id, 'table_number' => '1'])
+        $this->putJson("/api/tables/{$tableId}", ['hall_id' => $foreignHall->id])
             ->assertUnprocessable()->assertJsonValidationErrors(['hall_id']);
     });
 

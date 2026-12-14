@@ -243,5 +243,10 @@
   },
   "betaBanner": {
     "message": "🚧 {{appName}} şu anda beta sürümünde çalışıyor — bazı özellikler hâlâ değişebilir. Denediğiniz için teşekkürler!"
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "body": "Aradığınız sayfa mevcut değil veya taşındı.",
+    "back": "Ana sayfaya dön"
   }
 }

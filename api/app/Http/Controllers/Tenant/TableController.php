@@ -286,7 +286,7 @@ class TableController extends Controller
         $tenantId = app('tenant')->id;
 
         $data = $request->validate([
-            'hall_id' => ['required', 'integer', Rule::exists('halls', 'id')->where('tenant_id', $tenantId)],
+            'hall_id' => ['required', 'integer'],
             'table_number' => ['required', 'string', 'max:50', $this->uniqueNumberInHall($request->integer('hall_id'))],
             'capacity' => ['nullable', 'integer', 'min:1'],
             'shape' => ['nullable', Rule::in(['round', 'square', 'rect'])],

@@ -15,7 +15,11 @@ const BUTTON_SIZE = 56;
 const PANEL_GAP = 16;
 const DEFAULT_OFFSET = window.innerWidth < 640 ? 16 : 24;
 
-export default function MenuAssistantWidget({ slug }: { slug: string }) {
+/**
+ * `liftBy` raises the button (and its panel) above other bottom-fixed UI,
+ * such as the cart bar, so the two never overlap.
+ */
+export default function MenuAssistantWidget({ slug, liftBy = 0 }: { slug: string; liftBy?: number }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -26,11 +30,11 @@ export default function MenuAssistantWidget({ slug }: { slug: string }) {
   const panelRef = useRef<HTMLDivElement>(null);
 
   const { pos, dragHandlers, wasDragged } = useDraggableFab('rg_assistant_fab_pos_menu', { right: DEFAULT_OFFSET, bottom: DEFAULT_OFFSET }, BUTTON_SIZE);
-  const [panelPos, setPanelPos] = useState({ right: pos.right, bottom: pos.bottom + BUTTON_SIZE + PANEL_GAP });
+  const [panelPos, setPanelPos] = useState({ right: pos.right, bottom: pos.bottom + liftBy + BUTTON_SIZE + PANEL_GAP });
 
   useLayoutEffect(() => {
     if (!open) return;
-    const desired = { right: pos.right, bottom: pos.bottom + BUTTON_SIZE + PANEL_GAP };
+    const desired = { right: pos.right, bottom: pos.bottom + liftBy + BUTTON_SIZE + PANEL_GAP };
     const rect = panelRef.current?.getBoundingClientRect();
     if (rect) {
       const maxRight = Math.max(8, window.innerWidth - rect.width - 8);
@@ -39,7 +43,7 @@ export default function MenuAssistantWidget({ slug }: { slug: string }) {
       desired.bottom = Math.min(Math.max(desired.bottom, 8), maxBottom);
     }
     setPanelPos(desired);
-  }, [open, pos]);
+  }, [open, pos, liftBy]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
@@ -142,7 +146,7 @@ export default function MenuAssistantWidget({ slug }: { slug: string }) {
         type="button"
         onClick={() => { if (!wasDragged()) setOpen((o) => !o); }}
         {...dragHandlers}
-        style={{ right: pos.right, bottom: pos.bottom, touchAction: 'none' }}
+        style={{ right: pos.right, bottom: pos.bottom + liftBy, touchAction: 'none' }}
         className="fixed w-14 h-14 rounded-full bg-[#ff4757] text-white shadow-lg flex items-center justify-center hover:bg-[#e63e4d] transition-colors z-40 cursor-grab active:cursor-grabbing"
         aria-label={t('assistant.toggle')}
       >
