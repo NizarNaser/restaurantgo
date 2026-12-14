@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, LogOut, Loader2, Armchair } from 'lucide-react';
+import { floorCanvasStyle } from '../lib/floorPlan';
 import { getStoredPublicLocale } from '../lib/publicLocale';
 import { useAuthStore } from '../store/authStore';
 import { usePublicSlug } from '../hooks/usePublicSlug';
@@ -145,7 +146,8 @@ export default function PublicHallsPage() {
             </div>
 
             <div className="bg-white rounded-2xl border border-gray-100 p-4">
-              <div className="relative w-full h-[480px] bg-gray-50 border border-dashed border-gray-200 rounded-xl overflow-hidden">
+              <div dir="ltr" className="w-full h-[60dvh] sm:h-[480px] bg-gray-50 border border-dashed border-gray-200 rounded-xl overflow-auto">
+                <div style={floorCanvasStyle(tables)}>
                 {tables.map((table) => (
                   <TableBox
                     key={table.id}
@@ -154,10 +156,11 @@ export default function PublicHallsPage() {
                   />
                 ))}
                 {tables.length === 0 && (
-                  <p className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">
+                  <p dir="auto" className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">
                     {t('halls.noTables')}
                   </p>
                 )}
+                </div>
               </div>
             </div>
           </>
