@@ -114,17 +114,17 @@ function IngredientsTab({ ingredients, loading, onChanged }: {
         </form>
       </div>
 
-      <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 overflow-x-auto">
         {loading ? (
           <div className="flex justify-center py-12"><Loader2 className="animate-spin text-gray-400" size={28} /></div>
         ) : (
-          <table className="w-full text-left text-sm text-gray-600">
+          <table className="w-full text-start text-sm text-gray-600">
             <thead className="bg-gray-50 text-gray-500 font-medium border-b border-gray-200">
               <tr>
                 <th className="px-4 py-3">{t('inventory.name')}</th>
                 <th className="px-4 py-3">{t('inventory.stock')}</th>
                 <th className="px-4 py-3">{t('inventory.unitPrice')}</th>
-                <th className="px-4 py-3 text-right">{t('orders.actionsLabel')}</th>
+                <th className="px-4 py-3 text-end">{t('orders.actionsLabel')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -137,7 +137,7 @@ function IngredientsTab({ ingredients, loading, onChanged }: {
                     </span>
                   </td>
                   <td className="px-4 py-3">{ing.unit_price ? `$${parseFloat(ing.unit_price).toFixed(4)}` : '—'}</td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-3 text-end">
                     <button onClick={() => handleDelete(ing)} className="text-gray-400 hover:text-red-500">
                       <Trash2 size={16} />
                     </button>
@@ -270,16 +270,16 @@ function SemiFinishedTab({ goods, ingredients, loading, onChanged }: {
         </form>
       </div>
 
-      <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 overflow-x-auto">
         {loading ? (
           <div className="flex justify-center py-12"><Loader2 className="animate-spin text-gray-400" size={28} /></div>
         ) : (
-          <table className="w-full text-left text-sm text-gray-600">
+          <table className="w-full text-start text-sm text-gray-600">
             <thead className="bg-gray-50 text-gray-500 font-medium border-b border-gray-200">
               <tr>
                 <th className="px-4 py-3">{t('inventory.name')}</th>
                 <th className="px-4 py-3">{t('inventory.stock')}</th>
-                <th className="px-4 py-3 text-right">{t('orders.actionsLabel')}</th>
+                <th className="px-4 py-3 text-end">{t('orders.actionsLabel')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -291,7 +291,7 @@ function SemiFinishedTab({ goods, ingredients, loading, onChanged }: {
                       {parseFloat(good.current_stock).toLocaleString()} {good.unit}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-3 text-end">
                     <div className="flex justify-end gap-3">
                       <button onClick={() => openRecipe(good)} className="text-xs text-gray-500 hover:text-[#ff4757] font-medium">{t('inventory.recipe')}</button>
                       <button onClick={() => setProduceGood(good)} className="text-xs text-gray-500 hover:text-[#ff4757] font-medium">{t('inventory.produce')}</button>
@@ -380,11 +380,11 @@ function MovementsTab() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
         {loading ? (
           <div className="flex justify-center py-12"><Loader2 className="animate-spin text-gray-400" size={28} /></div>
         ) : (
-          <table className="w-full text-left text-sm text-gray-600">
+          <table className="w-full text-start text-sm text-gray-600">
             <thead className="bg-gray-50 text-gray-500 font-medium border-b border-gray-200">
               <tr>
                 <th className="px-4 py-3">{t('inventory.date')}</th>
@@ -448,7 +448,7 @@ export default function InventoryPage() {
   ];
 
   return (
-    <div className="h-full flex flex-col max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="h-full flex flex-col max-w-7xl mx-auto w-full sm:px-6 lg:px-8 sm:py-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
           <ClipboardList className="text-[#ff4757]" size={24} /> {t('inventory.title')}

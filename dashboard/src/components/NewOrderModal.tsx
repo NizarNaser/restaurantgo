@@ -159,7 +159,7 @@ export default function NewOrderModal({
               {scanError && <p className="text-xs text-red-500 mt-1">{scanError}</p>}
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-medium text-gray-500 mb-1">{t('newOrder.branch')}</label>
                 <select value={branchId} onChange={(e) => setBranchId(e.target.value ? Number(e.target.value) : '')} className="input bg-white w-full">
@@ -175,8 +175,8 @@ export default function NewOrderModal({
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">{t('newOrder.addItems')}</label>
               <div className="relative mb-2">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input type="text" placeholder={t('newOrder.searchItems')} value={search} onChange={(e) => setSearch(e.target.value)} className="input w-full pl-9" />
+                <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input type="text" placeholder={t('newOrder.searchItems')} value={search} onChange={(e) => setSearch(e.target.value)} className="input w-full ps-9" />
               </div>
               <div className="border border-gray-200 rounded-lg max-h-40 overflow-y-auto divide-y divide-gray-100">
                 {filteredItems.map((item) => (
@@ -184,7 +184,7 @@ export default function NewOrderModal({
                     key={item.id}
                     type="button"
                     onClick={() => addToCart(item)}
-                    className="w-full flex items-center justify-between px-3 py-2 text-sm hover:bg-gray-50 text-left"
+                    className="w-full flex items-center justify-between px-3 py-2 text-sm hover:bg-gray-50 text-start"
                   >
                     <span>{item.name}</span>
                     <span className="text-gray-500 flex items-center gap-2">
@@ -213,7 +213,7 @@ export default function NewOrderModal({
                         <Plus size={13} />
                       </button>
                     </div>
-                    <span className="w-16 text-right text-sm font-medium text-gray-900">{(line.price * line.quantity).toFixed(2)}</span>
+                    <span className="w-16 text-end text-sm font-medium text-gray-900">{(line.price * line.quantity).toFixed(2)}</span>
                     <button type="button" onClick={() => updateQuantity(line.menu_item_id, 0)} className="text-gray-400 hover:text-red-500">
                       <Trash2 size={14} />
                     </button>
@@ -226,7 +226,7 @@ export default function NewOrderModal({
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input type="text" placeholder={t('newOrder.customerName')} value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="input w-full" />
               <input type="tel" placeholder={t('newOrder.phone')} value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} className="input w-full" />
             </div>

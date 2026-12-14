@@ -23,13 +23,13 @@ export default function ProductsGrid({
       <div className="p-3 border-b border-gray-100 shrink-0 space-y-2">
         <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{title}</h4>
         <div className="relative">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
             placeholder={searchPlaceholder}
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="input w-full pl-9 text-sm"
+            className="input w-full ps-9 text-sm"
           />
         </div>
       </div>
@@ -44,7 +44,7 @@ export default function ProductsGrid({
                 key={item.id}
                 type="button"
                 onClick={() => onAdd(item)}
-                className="flex flex-col items-start text-left border border-gray-200 rounded-lg overflow-hidden hover:border-[#ff4757] hover:shadow-sm transition-all"
+                className="flex flex-col items-start text-start border border-gray-200 rounded-lg overflow-hidden hover:border-[#ff4757] hover:shadow-sm transition-all"
               >
                 <div className="w-full aspect-square bg-gray-100 flex items-center justify-center overflow-hidden">
                   {item.image_thumb_url ? (

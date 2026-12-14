@@ -226,7 +226,7 @@ function HallsTab() {
               <button
                 key={h.id}
                 onClick={() => setActiveHallId(h.id)}
-                className={`w-full text-left px-3 py-2 rounded-lg text-sm ${
+                className={`w-full text-start px-3 py-2 rounded-lg text-sm ${
                   activeHallId === h.id ? 'bg-red-50 text-[#ff4757] font-medium' : 'text-gray-600 hover:bg-gray-50'
                 }`}
               >
@@ -685,7 +685,7 @@ export default function RestaurantSetupPage() {
   const [activeTab, setActiveTab] = useState<Tab>('halls');
 
   return (
-    <div className="h-full flex flex-col max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="h-full flex flex-col max-w-7xl mx-auto w-full sm:px-6 lg:px-8 sm:py-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">{t('nav.restaurantSetup')}</h1>
         <p className="text-gray-500 mt-1">{t('restaurantSetup.pageSubtitle')}</p>

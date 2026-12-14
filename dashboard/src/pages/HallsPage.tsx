@@ -110,7 +110,7 @@ export default function HallsPage() {
   if (loading) return <div className="flex justify-center py-12"><Loader2 className="animate-spin text-gray-400" size={28} /></div>;
 
   return (
-    <div className="h-full flex flex-col max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="h-full flex flex-col max-w-7xl mx-auto w-full sm:px-6 lg:px-8 sm:py-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">{t('halls.title')}</h1>
         <p className="text-gray-500 mt-1">{t('halls.subtitle')}</p>

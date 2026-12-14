@@ -99,7 +99,7 @@ export default function TranslationsPage() {
   if (loading) return <div className="flex justify-center py-12"><Loader2 className="animate-spin text-gray-400" size={28} /></div>;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="max-w-4xl mx-auto w-full sm:px-6 sm:py-8 space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
           <Languages className="text-[#ff4757]" size={24} /> {t('nav.translations')}

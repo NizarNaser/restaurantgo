@@ -122,7 +122,7 @@ export default function ReservationsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-left text-gray-500">
+              <thead className="bg-gray-50 text-start text-gray-500">
                 <tr>
                   <th className="px-5 py-3 font-medium">{t('reservations.columns.guest')}</th>
                   <th className="px-5 py-3 font-medium">{t('reservations.columns.when')}</th>

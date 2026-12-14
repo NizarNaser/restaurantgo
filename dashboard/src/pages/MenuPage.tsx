@@ -475,9 +475,9 @@ export default function MenuPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap justify-between items-center gap-3">
         <h2 className="text-2xl font-bold text-gray-800">{t('nav.menu')}</h2>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-2 sm:gap-3">
           <button
             onClick={openQrModal}
             className="btn btn-secondary border border-gray-200"
@@ -488,7 +488,7 @@ export default function MenuPage() {
             onClick={() => setCategoryModalOpen(true)}
             className="btn btn-secondary border border-gray-200"
           >
-            <Plus size={18} className="mr-2" /> {t('dashboard.addCategory')}
+            <Plus size={18} className="me-2" /> {t('dashboard.addCategory')}
           </button>
           <button
             onClick={() => {
@@ -498,18 +498,38 @@ export default function MenuPage() {
             }}
             className="btn btn-primary"
           >
-            <Plus size={18} className="mr-2" /> {t('menu.addItem')}
+            <Plus size={18} className="me-2" /> {t('menu.addItem')}
           </button>
         </div>
       </div>
 
-      <div className="flex gap-6 h-[calc(100vh-160px)]">
+      {/* Phones have no room for the categories column beside the items
+          table — a compact picker takes its place there. */}
+      <select
+        className="input bg-white md:hidden"
+        aria-label={t('dashboard.categories')}
+        value={String(activeCategoryId)}
+        onChange={(e) => setActiveCategoryId(e.target.value === 'all' ? 'all' : Number(e.target.value))}
+      >
+        <option value="all">{t('menu.allItems')} ({items.length})</option>
+        {categoryGroups.map((group) => {
+          const options = group.categories.map((cat) => (
+            <option key={cat.id} value={cat.id}>{cat.name} ({cat.items_count || 0})</option>
+          ));
+          const label = group.department?.name ?? (departments.length > 0 ? t('menu.otherCategories') : null);
+          return label
+            ? <optgroup key={group.department?.id ?? 'other'} label={label}>{options}</optgroup>
+            : <React.Fragment key="other">{options}</React.Fragment>;
+        })}
+      </select>
+
+      <div className="flex gap-6 md:h-[calc(100dvh-160px)]">
         {/* Categories Sidebar */}
-        <div className="w-64 shrink-0 flex flex-col gap-2 overflow-y-auto pr-2">
+        <div className="hidden md:flex w-64 shrink-0 flex-col gap-2 overflow-y-auto pe-2">
           <h3 className="font-semibold text-gray-600 uppercase text-xs tracking-wider mb-2">{t('dashboard.categories')}</h3>
           <button
             onClick={() => setActiveCategoryId('all')}
-            className={`w-full text-left px-4 py-3 rounded-lg font-medium flex justify-between items-center transition-colors ${
+            className={`w-full text-start px-4 py-3 rounded-lg font-medium flex justify-between items-center transition-colors ${
               activeCategoryId === 'all' ? 'bg-red-50 text-[#ff4757] border border-red-100' : 'text-gray-700 hover:bg-gray-100'
             }`}
           >
@@ -532,7 +552,7 @@ export default function MenuPage() {
                 <button
                   key={cat.id}
                   onClick={() => setActiveCategoryId(cat.id)}
-                  className={`w-full text-left px-4 py-3 rounded-lg font-medium flex justify-between items-center transition-colors ${
+                  className={`w-full text-start px-4 py-3 rounded-lg font-medium flex justify-between items-center transition-colors ${
                     activeCategoryId === cat.id ? 'bg-red-50 text-[#ff4757] border border-red-100' : 'text-gray-700 hover:bg-gray-100'
                   }`}
                 >
@@ -549,14 +569,14 @@ export default function MenuPage() {
         </div>
 
         {/* Items List */}
-        <div className="flex-1 bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col overflow-hidden">
-          <div className="p-4 border-b border-gray-100 flex justify-between items-center">
-            <div className="relative w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+        <div className="flex-1 min-w-0 bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col overflow-hidden">
+          <div className="p-3 sm:p-4 border-b border-gray-100 flex justify-between items-center">
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
               <input 
                 type="text"
                 placeholder={t('menu.searchItems')}
-                className="input w-full pl-10 py-2 text-sm"
+                className="input w-full ps-10 py-2 text-sm"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
               />
@@ -564,14 +584,14 @@ export default function MenuPage() {
           </div>
 
           <div className="flex-1 overflow-auto">
-            <table className="w-full text-left text-sm text-gray-600">
+            <table className="w-full text-start text-sm text-gray-600">
               <thead className="bg-gray-50 text-gray-500 font-medium sticky top-0 border-b border-gray-200 z-10">
                 <tr>
                   <th className="px-6 py-4">{t('menu.itemName')}</th>
                   <th className="px-6 py-4">{t('salesDashboard.category')}</th>
                   <th className="px-6 py-4">{t('menu.price')}</th>
                   <th className="px-6 py-4">{t('orders.statusLabel')}</th>
-                  <th className="px-6 py-4 text-right">{t('orders.actionsLabel')}</th>
+                  <th className="px-6 py-4 text-end">{t('orders.actionsLabel')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -711,7 +731,7 @@ export default function MenuPage() {
                     tabIndex={0}
                     onClick={(e) => { e.stopPropagation(); removeLocale(tr.locale); }}
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); removeLocale(tr.locale); } }}
-                    className="ml-2 text-gray-400 hover:text-red-500"
+                    className="ms-2 text-gray-400 hover:text-red-500"
                   >
                     ×
                   </span>
@@ -721,7 +741,7 @@ export default function MenuPage() {
             <select
               value=""
               onChange={(e) => e.target.value && addLocale(e.target.value)}
-              className="ml-auto text-sm border border-gray-200 rounded-lg px-2 py-1.5 text-gray-600"
+              className="ms-auto text-sm border border-gray-200 rounded-lg px-2 py-1.5 text-gray-600"
             >
               <option value="">{t('articles.addLanguage')}</option>
               {LOCALES.filter((l) => !translations.some((tr) => tr.locale === l.code)).map((l) => (
@@ -831,7 +851,7 @@ export default function MenuPage() {
               ))}
             </select>
           </div>
-          <div className="grid grid-cols-2 gap-4 items-end">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">{t('menu.weightOptional')}</label>
               <input
@@ -867,7 +887,7 @@ export default function MenuPage() {
               type="file"
               accept="image/*"
               className="block w-full text-sm text-gray-500
-                file:mr-4 file:py-2 file:px-4
+                file:me-4 file:py-2 file:px-4
                 file:rounded-full file:border-0
                 file:text-sm file:font-semibold
                 file:bg-red-50 file:text-red-700

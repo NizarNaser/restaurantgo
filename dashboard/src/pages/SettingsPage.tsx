@@ -614,7 +614,7 @@ export default function SettingsPage() {
   const publicMenuUrl = settings?.public_url ?? null;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <div className="max-w-4xl mx-auto w-full sm:px-6 sm:py-8 space-y-8">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">{t('settings.title')}</h1>
         <p className="text-gray-500 mt-1">{t('settings.subtitle')}</p>
@@ -689,7 +689,7 @@ export default function SettingsPage() {
                     {LOCALES.find((l) => l.code === code)?.name ?? code}
                     {missing && (
                       <span
-                        className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ${activeLocaleTab === code ? 'bg-white' : 'bg-amber-500'}`}
+                        className={`absolute -top-0.5 -end-0.5 w-2 h-2 rounded-full ${activeLocaleTab === code ? 'bg-white' : 'bg-amber-500'}`}
                         title={t('settings.missingTranslation')}
                       />
                     )}

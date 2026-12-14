@@ -29,7 +29,7 @@ export default function CategoriesList({
             key={category.id}
             type="button"
             onClick={() => onSelect(category.id)}
-            className={`w-full text-left px-4 py-3 text-sm font-medium border-b border-gray-100 transition-colors ${
+            className={`w-full text-start px-4 py-3 text-sm font-medium border-b border-gray-100 transition-colors ${
               activeCategoryId === category.id ? 'bg-red-50 text-[#ff4757]' : 'text-gray-700 hover:bg-gray-50'
             }`}
           >

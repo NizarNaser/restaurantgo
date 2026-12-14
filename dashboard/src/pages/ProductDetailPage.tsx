@@ -105,7 +105,7 @@ export default function ProductDetailPage() {
           onClick={() => navigate(buildPath(''))}
           className="text-sm text-gray-500 hover:text-gray-800 inline-flex items-center gap-1 mb-4"
         >
-          <ArrowLeft size={16} /> {t('common.backToMenu')}
+          <ArrowLeft size={16} className="rtl:rotate-180" /> {t('common.backToMenu')}
         </button>
 
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">

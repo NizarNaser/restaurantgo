@@ -90,6 +90,20 @@
   }
 }
 
+/* Dashboard data tables on phones: rather than squeezing every column into
+   ~350px (wrapping each word onto its own line), give tables a readable
+   minimum width — every one sits inside an overflow-auto/overflow-x-auto
+   wrapper, so it scrolls sideways instead. */
+@media (max-width: 639px) {
+  .dashboard-content table {
+    min-width: 34rem;
+  }
+  .dashboard-content th,
+  .dashboard-content td {
+    padding-inline: 0.75rem;
+  }
+}
+
 @keyframes marquee-ltr {
   from { transform: translateX(-50%); }
   to { transform: translateX(0%); }

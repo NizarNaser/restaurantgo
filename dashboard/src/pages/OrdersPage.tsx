@@ -236,13 +236,13 @@ export default function OrdersPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-left text-gray-500">
+              <thead className="bg-gray-50 text-start text-gray-500">
                 <tr>
                   <th className="px-5 py-3 font-medium">{t('orders.tableGuest')}</th>
                   <th className="px-5 py-3 font-medium">{t('orders.items')}</th>
                   <th className="px-5 py-3 font-medium">{t('orders.total')}</th>
                   <th className="px-5 py-3 font-medium">{t('orders.statusLabel')}</th>
-                  <th className="px-5 py-3 font-medium text-right">{t('orders.actionsLabel')}</th>
+                  <th className="px-5 py-3 font-medium text-end">{t('orders.actionsLabel')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
