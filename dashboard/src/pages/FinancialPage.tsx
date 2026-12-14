@@ -192,27 +192,27 @@ export default function FinancialPage() {
   const list = activeTab === 'revenues' ? revenues : expenses;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="max-w-6xl mx-auto w-full sm:px-6 sm:py-8 space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{t('financial.title')}</h1>
           <p className="text-gray-500 mt-1">{t('financial.subtitle')}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {activeTab !== 'report' && (
             <button
               onClick={() => handleExport(activeTab)}
               disabled={isExporting}
               className="btn btn-outline"
             >
-              {isExporting ? <Loader2 size={18} className="mr-2 animate-spin" /> : <Download size={18} className="mr-2" />}
+              {isExporting ? <Loader2 size={18} className="me-2 animate-spin" /> : <Download size={18} className="me-2" />}
               {t('financial.exportExcel')}
             </button>
           )}
           {activeTab !== 'report' && (
             <button onClick={() => setModalOpen(true)} className="btn btn-primary">
-              <Plus size={18} className="mr-2" />
+              <Plus size={18} className="me-2" />
               {activeTab === 'revenues' ? t('financial.addRevenue') : t('financial.addExpense')}
             </button>
           )}
@@ -267,12 +267,12 @@ export default function FinancialPage() {
 
       {/* Tabs + Table */}
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-        <div className="flex border-b border-gray-200">
+        <div className="flex border-b border-gray-200 overflow-x-auto">
           {(['revenues', 'expenses', 'report'] as Tab[]).map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`flex-1 py-4 text-sm font-semibold capitalize transition-colors ${
+              className={`flex-1 px-4 py-4 text-sm font-semibold capitalize whitespace-nowrap transition-colors ${
                 activeTab === tab
                   ? 'text-[#ff4757] border-b-2 border-[#ff4757] bg-red-50/40'
                   : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
@@ -285,13 +285,13 @@ export default function FinancialPage() {
 
         {activeTab === 'report' ? (
           <div className="overflow-auto">
-            <table className="w-full text-left text-sm text-gray-600">
+            <table className="w-full text-start text-sm text-gray-600">
               <thead className="bg-gray-50 text-gray-500 font-medium border-b border-gray-200">
                 <tr>
                   <th className="px-6 py-4">{t('financial.month')}</th>
-                  <th className="px-6 py-4 text-right">{t('financial.revenue')}</th>
-                  <th className="px-6 py-4 text-right">{t('financial.expenses')}</th>
-                  <th className="px-6 py-4 text-right">{t('financial.profitLoss')}</th>
+                  <th className="px-6 py-4 text-end">{t('financial.revenue')}</th>
+                  <th className="px-6 py-4 text-end">{t('financial.expenses')}</th>
+                  <th className="px-6 py-4 text-end">{t('financial.profitLoss')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -306,9 +306,9 @@ export default function FinancialPage() {
                   report.rows.map(row => (
                     <tr key={row.month} className="hover:bg-gray-50 transition-colors">
                       <td className="px-6 py-4 font-medium text-gray-900">{row.label}</td>
-                      <td className="px-6 py-4 text-right text-green-600 font-medium">{fmt(row.revenue)}</td>
-                      <td className="px-6 py-4 text-right text-red-500 font-medium">{fmt(row.expense)}</td>
-                      <td className={`px-6 py-4 text-right font-semibold ${row.profit >= 0 ? 'text-blue-600' : 'text-red-500'}`}>
+                      <td className="px-6 py-4 text-end text-green-600 font-medium">{fmt(row.revenue)}</td>
+                      <td className="px-6 py-4 text-end text-red-500 font-medium">{fmt(row.expense)}</td>
+                      <td className={`px-6 py-4 text-end font-semibold ${row.profit >= 0 ? 'text-blue-600' : 'text-red-500'}`}>
                         {row.profit >= 0 ? '+' : '-'}{fmt(row.profit)}
                       </td>
                     </tr>
@@ -319,9 +319,9 @@ export default function FinancialPage() {
                 <tfoot className="border-t-2 border-gray-200 bg-gray-50">
                   <tr>
                     <td className="px-6 py-4 font-bold text-gray-900">{t('financial.total')} ({report.from} → {report.to})</td>
-                    <td className="px-6 py-4 text-right text-green-600 font-bold">{fmt(report.totals.revenue)}</td>
-                    <td className="px-6 py-4 text-right text-red-500 font-bold">{fmt(report.totals.expense)}</td>
-                    <td className={`px-6 py-4 text-right font-bold ${report.totals.profit >= 0 ? 'text-blue-600' : 'text-red-500'}`}>
+                    <td className="px-6 py-4 text-end text-green-600 font-bold">{fmt(report.totals.revenue)}</td>
+                    <td className="px-6 py-4 text-end text-red-500 font-bold">{fmt(report.totals.expense)}</td>
+                    <td className={`px-6 py-4 text-end font-bold ${report.totals.profit >= 0 ? 'text-blue-600' : 'text-red-500'}`}>
                       {report.totals.profit >= 0 ? '+' : '-'}{fmt(report.totals.profit)}
                     </td>
                   </tr>
@@ -331,15 +331,15 @@ export default function FinancialPage() {
           </div>
         ) : (
         <div className="overflow-auto">
-          <table className="w-full text-left text-sm text-gray-600">
+          <table className="w-full text-start text-sm text-gray-600">
             <thead className="bg-gray-50 text-gray-500 font-medium border-b border-gray-200">
               <tr>
                 <th className="px-6 py-4">{t('financial.date')}</th>
                 <th className="px-6 py-4">{t('financial.description')}</th>
                 {activeTab === 'expenses' && <th className="px-6 py-4">{t('financial.vendor')}</th>}
                 {activeTab === 'revenues' && <th className="px-6 py-4">{t('financial.refNumber')}</th>}
-                <th className="px-6 py-4 text-right">{t('financial.amount')}</th>
-                <th className="px-6 py-4 text-right">{t('orders.actionsLabel')}</th>
+                <th className="px-6 py-4 text-end">{t('financial.amount')}</th>
+                <th className="px-6 py-4 text-end">{t('orders.actionsLabel')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -358,12 +358,12 @@ export default function FinancialPage() {
                     <td className="px-6 py-4 font-medium text-gray-900 max-w-xs truncate">{row.description}</td>
                     {activeTab === 'expenses' && <td className="px-6 py-4 text-gray-500">{row.vendor || '-'}</td>}
                     {activeTab === 'revenues' && <td className="px-6 py-4 text-gray-500">{row.reference_number || '-'}</td>}
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-6 py-4 text-end">
                       <span className={`font-semibold ${activeTab === 'revenues' ? 'text-green-600' : 'text-red-500'}`}>
                         {activeTab === 'revenues' ? '+' : '-'}{parseFloat(String(row.amount)).toFixed(2)} {row.currency}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-6 py-4 text-end">
                       <button
                         onClick={() => handleDelete(row.id, activeTab)}
                         className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
@@ -387,7 +387,7 @@ export default function FinancialPage() {
         title={activeTab === 'revenues' ? t('financial.addRevenue') : t('financial.addExpense')}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">{t('financial.amount')}</label>
               <input type="number" step="0.01" name="amount" required className="input w-full" value={form.amount} onChange={handleInput} />

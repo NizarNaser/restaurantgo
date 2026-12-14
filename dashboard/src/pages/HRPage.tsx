@@ -104,18 +104,18 @@ export default function HRPage() {
   };
 
   return (
-    <div className="h-full flex flex-col max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="h-full flex flex-col max-w-7xl mx-auto w-full sm:px-6 lg:px-8 sm:py-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">{t('hr.title')}</h1>
         <p className="text-gray-500 mt-1">{t('hr.subtitle')}</p>
       </div>
 
-      <div className="flex border-b border-gray-200 mb-6">
+      <div className="flex border-b border-gray-200 mb-6 overflow-x-auto shrink-0">
         {TABS.map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`px-5 py-3 text-sm font-semibold transition-colors ${
+            className={`px-5 py-3 text-sm font-semibold whitespace-nowrap transition-colors ${
               activeTab === tab.key
                 ? 'text-[#ff4757] border-b-2 border-[#ff4757]'
                 : 'text-gray-500 hover:text-gray-700'
@@ -319,18 +319,18 @@ function EmployeesTab({
     <div className="flex flex-col flex-1">
       <div className="flex justify-end mb-4">
         <button onClick={openAddModal} className="btn btn-primary">
-          <Plus size={18} className="mr-2" /> {t('hr.addEmployee')}
+          <Plus size={18} className="me-2" /> {t('hr.addEmployee')}
         </button>
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col flex-1 overflow-hidden">
         <div className="p-4 border-b border-gray-100 bg-gray-50/50">
-          <div className="relative w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+          <div className="relative w-full sm:w-72">
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
             <input
               type="text"
               placeholder={t('hr.searchPlaceholder')}
-              className="input w-full pl-10"
+              className="input w-full ps-10"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -338,7 +338,7 @@ function EmployeesTab({
         </div>
 
         <div className="flex-1 overflow-auto">
-          <table className="w-full text-left text-sm text-gray-600">
+          <table className="w-full text-start text-sm text-gray-600">
             <thead className="bg-gray-50 text-gray-500 font-medium sticky top-0 border-b border-gray-200">
               <tr>
                 <th className="px-6 py-4">{t('hr.employee')}</th>
@@ -346,7 +346,7 @@ function EmployeesTab({
                 <th className="px-6 py-4">{t('hr.position')}</th>
                 <th className="px-6 py-4">{t('hr.salary')}</th>
                 <th className="px-6 py-4">{t('orders.statusLabel')}</th>
-                <th className="px-6 py-4 text-right">{t('orders.actionsLabel')}</th>
+                <th className="px-6 py-4 text-end">{t('orders.actionsLabel')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -411,7 +411,7 @@ function EmployeesTab({
         size="lg"
       >
         <form onSubmit={handleSubmit}>
-          <div className="grid grid-cols-2 gap-4 mb-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">{t('hr.fullName')}</label>
               <input type="text" name="name" required className="input w-full" value={formData.name} onChange={handleInputChange} />
@@ -463,7 +463,7 @@ function EmployeesTab({
               <div className="space-y-3">
                 <p className="text-sm font-medium text-gray-800">{t('hr.account.title')}</p>
                 <p className="text-xs text-gray-400">{t('hr.account.linkedEmail', { email: linkedAccount.email })}</p>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">{t('hr.account.role')}</label>
                     <select className="input w-full bg-white" value={accountForm.role} onChange={(e) => setAccountField('role', e.target.value)}>
@@ -494,7 +494,7 @@ function EmployeesTab({
                   {t('hr.account.createToggle')}
                 </label>
                 {accountForm.wantsAccount && (
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">{t('hr.email')}</label>
                       <input type="email" autoComplete="off" required className="input w-full" value={accountForm.email} onChange={(e) => setAccountField('email', e.target.value)} />
@@ -653,13 +653,13 @@ function AttendanceTab({ employees }: { employees: Employee[] }) {
           </div>
         ) : (
           <div className="overflow-auto">
-            <table className="w-full text-left text-sm text-gray-600">
+            <table className="w-full text-start text-sm text-gray-600">
               <thead className="bg-gray-50 text-gray-500 font-medium border-b border-gray-200">
                 <tr>
                   <th className="px-6 py-3">{t('hr.employee')}</th>
                   <th className="px-6 py-3">{t('hr.checkIn')}</th>
                   <th className="px-6 py-3">{t('hr.checkOut')}</th>
-                  <th className="px-6 py-3 text-right">{t('hr.hours')}</th>
+                  <th className="px-6 py-3 text-end">{t('hr.hours')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -680,7 +680,7 @@ function AttendanceTab({ employees }: { employees: Employee[] }) {
                           <span className="text-amber-600 font-medium">{t('hr.stillClockedIn')}</span>
                         )}
                       </td>
-                      <td className="px-6 py-3 text-right">{hours ?? '—'}</td>
+                      <td className="px-6 py-3 text-end">{hours ?? '—'}</td>
                     </tr>
                   );
                 })}
@@ -807,14 +807,14 @@ function PayrollTab() {
           </div>
         ) : (
           <div className="overflow-auto">
-            <table className="w-full text-left text-sm text-gray-600">
+            <table className="w-full text-start text-sm text-gray-600">
               <thead className="bg-gray-50 text-gray-500 font-medium border-b border-gray-200">
                 <tr>
                   <th className="px-6 py-3">{t('hr.period')}</th>
                   <th className="px-6 py-3">{t('orders.statusLabel')}</th>
-                  <th className="px-6 py-3 text-right">{t('hr.employees')}</th>
-                  <th className="px-6 py-3 text-right">{t('hr.totalNet')}</th>
-                  <th className="px-6 py-3 text-right">{t('orders.actionsLabel')}</th>
+                  <th className="px-6 py-3 text-end">{t('hr.employees')}</th>
+                  <th className="px-6 py-3 text-end">{t('hr.totalNet')}</th>
+                  <th className="px-6 py-3 text-end">{t('orders.actionsLabel')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -828,8 +828,8 @@ function PayrollTab() {
                         {t(`hr.payrollStatus.${run.status}`)}
                       </span>
                     </td>
-                    <td className="px-6 py-3 text-right">{run.employee_count}</td>
-                    <td className="px-6 py-3 text-right font-semibold text-gray-900">
+                    <td className="px-6 py-3 text-end">{run.employee_count}</td>
+                    <td className="px-6 py-3 text-end font-semibold text-gray-900">
                       {run.total_net.toFixed(2)} {run.currency}
                     </td>
                     <td className="px-6 py-3">
@@ -924,16 +924,16 @@ function PayrollTab() {
       >
         {viewingRun && (
           <div className="overflow-auto">
-            <table className="w-full text-left text-sm text-gray-600">
+            <table className="w-full text-start text-sm text-gray-600">
               <thead className="bg-gray-50 text-gray-500 font-medium border-b border-gray-200">
                 <tr>
                   <th className="px-4 py-2">{t('hr.employee')}</th>
-                  <th className="px-4 py-2 text-right">{t('hr.hours')}</th>
-                  <th className="px-4 py-2 text-right">{t('hr.base')}</th>
-                  <th className="px-4 py-2 text-right">{t('hr.overtime')}</th>
-                  <th className="px-4 py-2 text-right">{t('hr.bonuses')}</th>
-                  <th className="px-4 py-2 text-right">{t('hr.deductions')}</th>
-                  <th className="px-4 py-2 text-right">{t('hr.net')}</th>
+                  <th className="px-4 py-2 text-end">{t('hr.hours')}</th>
+                  <th className="px-4 py-2 text-end">{t('hr.base')}</th>
+                  <th className="px-4 py-2 text-end">{t('hr.overtime')}</th>
+                  <th className="px-4 py-2 text-end">{t('hr.bonuses')}</th>
+                  <th className="px-4 py-2 text-end">{t('hr.deductions')}</th>
+                  <th className="px-4 py-2 text-end">{t('hr.net')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -943,19 +943,19 @@ function PayrollTab() {
                       <div className="font-medium text-gray-900">{item.employee_name}</div>
                       <div className="text-xs text-gray-400">{item.position}</div>
                     </td>
-                    <td className="px-4 py-2 text-right">{item.hours_worked.toFixed(1)}</td>
-                    <td className="px-4 py-2 text-right">{item.base_salary.toFixed(2)}</td>
-                    <td className="px-4 py-2 text-right">{item.overtime_pay.toFixed(2)}</td>
-                    <td className="px-4 py-2 text-right">{item.bonuses.toFixed(2)}</td>
-                    <td className="px-4 py-2 text-right">{item.deductions.toFixed(2)}</td>
-                    <td className="px-4 py-2 text-right font-semibold text-gray-900">{item.net_salary.toFixed(2)}</td>
+                    <td className="px-4 py-2 text-end">{item.hours_worked.toFixed(1)}</td>
+                    <td className="px-4 py-2 text-end">{item.base_salary.toFixed(2)}</td>
+                    <td className="px-4 py-2 text-end">{item.overtime_pay.toFixed(2)}</td>
+                    <td className="px-4 py-2 text-end">{item.bonuses.toFixed(2)}</td>
+                    <td className="px-4 py-2 text-end">{item.deductions.toFixed(2)}</td>
+                    <td className="px-4 py-2 text-end font-semibold text-gray-900">{item.net_salary.toFixed(2)}</td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
                 <tr className="border-t-2 border-gray-800 font-bold text-gray-900">
                   <td className="px-4 py-2" colSpan={6}>{t('hr.totalEmployees', { count: viewingRun.items.length })}</td>
-                  <td className="px-4 py-2 text-right">
+                  <td className="px-4 py-2 text-end">
                     {viewingRun.total_net.toFixed(2)} {viewingRun.currency}
                   </td>
                 </tr>

@@ -193,14 +193,14 @@ export default function InvoicesPage() {
           </div>
         ) : (
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-gray-500">
+            <thead className="bg-gray-50 text-start text-gray-500">
               <tr>
                 <th className="px-5 py-3 font-medium">#</th>
                 <th className="px-5 py-3 font-medium">{t('orders.tableGuest')}</th>
                 <th className="px-5 py-3 font-medium">{t('invoices.paidAt')}</th>
                 <th className="px-5 py-3 font-medium">{t('invoices.paymentMethod')}</th>
                 <th className="px-5 py-3 font-medium">{t('orders.total')}</th>
-                <th className="px-5 py-3 font-medium text-right">{t('orders.actionsLabel')}</th>
+                <th className="px-5 py-3 font-medium text-end">{t('orders.actionsLabel')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -290,9 +290,9 @@ export default function InvoicesPage() {
               <div className="divide-y divide-gray-100 border-t border-b border-gray-200">
                 {invoice.items.map((line) => (
                   <div key={line.id} className="flex items-center gap-3 py-1.5">
-                    <span className="flex-1">{line.name}{line.weight && <span className="text-gray-400 text-xs ml-1">({line.weight})</span>}</span>
+                    <span className="flex-1">{line.name}{line.weight && <span className="text-gray-400 text-xs ms-1">({line.weight})</span>}</span>
                     <span className="text-gray-500">× {line.quantity}</span>
-                    <span className="w-16 text-right font-medium">{parseFloat(line.subtotal).toFixed(2)}</span>
+                    <span className="w-16 text-end font-medium">{parseFloat(line.subtotal).toFixed(2)}</span>
                   </div>
                 ))}
               </div>

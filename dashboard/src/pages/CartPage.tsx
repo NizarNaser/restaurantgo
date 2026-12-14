@@ -149,7 +149,7 @@ export default function CartPage() {
           onClick={() => navigate(buildPath(''))}
           className="text-sm text-gray-500 hover:text-gray-800 inline-flex items-center gap-1 mb-4"
         >
-          <ArrowLeft size={16} /> {t('common.backToMenu')}
+          <ArrowLeft size={16} className="rtl:rotate-180" /> {t('common.backToMenu')}
         </button>
 
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2 mb-6">

@@ -330,12 +330,12 @@ export default function ArticlesPage() {
 
       <div className="flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-[220px]">
-          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search size={18} className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('articles.searchPlaceholder')}
-            className="w-full pl-10 pr-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-100 focus:border-[#ff4757]"
+            className="w-full ps-10 pe-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-100 focus:border-[#ff4757]"
           />
         </div>
         <select
@@ -363,13 +363,13 @@ export default function ArticlesPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-left text-gray-500">
+              <thead className="bg-gray-50 text-start text-gray-500">
                 <tr>
                   <th className="px-5 py-3 font-medium">{t('articles.titleColumn')}</th>
                   <th className="px-5 py-3 font-medium">{t('articles.languages')}</th>
                   <th className="px-5 py-3 font-medium">{t('orders.statusLabel')}</th>
                   <th className="px-5 py-3 font-medium">{t('articles.publishDate')}</th>
-                  <th className="px-5 py-3 font-medium text-right">{t('orders.actionsLabel')}</th>
+                  <th className="px-5 py-3 font-medium text-end">{t('orders.actionsLabel')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -518,7 +518,7 @@ export default function ArticlesPage() {
                         removeLocale(t.locale);
                       }
                     }}
-                    className="ml-2 text-gray-400 hover:text-red-500"
+                    className="ms-2 text-gray-400 hover:text-red-500"
                   >
                     ×
                   </span>
@@ -529,7 +529,7 @@ export default function ArticlesPage() {
             <select
               value=""
               onChange={(e) => e.target.value && addLocale(e.target.value)}
-              className="ml-auto text-sm border border-gray-200 rounded-lg px-2 py-1.5 text-gray-600"
+              className="ms-auto text-sm border border-gray-200 rounded-lg px-2 py-1.5 text-gray-600"
             >
               <option value="">{t('articles.addLanguage')}</option>
               {LOCALES.filter((l) => !translations.some((t) => t.locale === l.code)).map((l) => (

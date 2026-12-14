@@ -486,7 +486,7 @@ export default function TableOrderPage() {
             onClick={() => navigate('/halls')}
             className="text-sm text-gray-500 hover:text-gray-800 inline-flex items-center gap-1 shrink-0"
           >
-            <ArrowLeft size={16} /> {t('tableOrder.backToTables')}
+            <ArrowLeft size={16} className="rtl:rotate-180" /> {t('tableOrder.backToTables')}
           </button>
           <div className="min-w-0">
             <h1 className="font-bold text-gray-900 truncate">
@@ -543,7 +543,7 @@ export default function TableOrderPage() {
           />
 
           <div className="flex-1 flex flex-col lg:flex-row min-h-0">
-            <div className="lg:w-1/5 lg:border-r border-gray-100 shrink-0">
+            <div className="lg:w-1/5 lg:border-e border-gray-100 shrink-0">
               <CategoriesList
                 categories={categoriesInActiveDept}
                 activeCategoryId={activeCategoryId}
@@ -552,7 +552,7 @@ export default function TableOrderPage() {
               />
             </div>
 
-            <div className="flex-1 lg:border-r border-gray-100 min-h-0">
+            <div className="flex-1 lg:border-e border-gray-100 min-h-0">
               <ProductsGrid
                 title={productsTitle}
                 items={productsToShow}
@@ -591,7 +591,7 @@ export default function TableOrderPage() {
             type="button"
             onClick={() => setShowMobileInvoice(false)}
             aria-label={t('common.close')}
-            className="absolute top-3 right-3 z-10 text-gray-400 hover:text-gray-700 bg-white rounded-full p-1 shadow-sm"
+            className="absolute top-3 end-3 z-10 text-gray-400 hover:text-gray-700 bg-white rounded-full p-1 shadow-sm"
           >
             <X size={20} />
           </button>

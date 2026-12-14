@@ -52,7 +52,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <>
-      <div className="p-6 flex items-center gap-3 border-b border-gray-100">
+      <div className="p-4 md:p-6 flex items-center gap-3 border-b border-gray-100">
         <div className="bg-[#ff4757] p-2 rounded-lg text-white">
           <ChefHat size={24} />
         </div>
@@ -131,9 +131,9 @@ export default function DashboardLayout() {
     : 'U';
 
   return (
-    <div className="min-h-screen flex bg-gray-50">
+    <div className="min-h-dvh flex bg-gray-50">
       {/* Sidebar (desktop/tablet) */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex-col hidden md:flex">
+      <aside className="w-64 shrink-0 bg-white border-e border-gray-200 flex-col hidden md:flex">
         <SidebarContent />
       </aside>
 
@@ -142,20 +142,20 @@ export default function DashboardLayout() {
       {mobileNavOpen && (
         <div className="fixed inset-0 z-40 md:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setMobileNavOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-72 bg-white flex flex-col shadow-xl">
+          <aside className="absolute inset-y-0 start-0 w-72 max-w-[85vw] bg-white flex flex-col shadow-xl">
             <SidebarContent onNavigate={() => setMobileNavOpen(false)} />
           </aside>
         </div>
       )}
 
       {/* Main Content */}
-      <main className="flex-1 min-w-0 flex flex-col h-screen overflow-hidden">
+      <main className="flex-1 min-w-0 flex flex-col h-dvh overflow-hidden">
         {/* Header */}
         <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-6 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileNavOpen(true)}
-              className="md:hidden text-gray-500 hover:text-gray-800 shrink-0"
+              className="md:hidden p-1 -ms-1 text-gray-500 hover:text-gray-800 shrink-0"
               aria-label={t('nav.openMenu')}
             >
               <Menu size={22} />
@@ -164,16 +164,16 @@ export default function DashboardLayout() {
               {user?.name || `${APP_NAME} Dashboard`}
             </h1>
           </div>
-          <div className="flex items-center gap-4 shrink-0">
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
             <span className="text-sm text-gray-500 hidden sm:block">{user?.email}</span>
-            <div className="w-8 h-8 bg-gradient-to-br from-red-400 to-orange-400 rounded-full flex items-center justify-center text-sm font-medium text-white">
+            <div className="w-8 h-8 shrink-0 bg-gradient-to-br from-red-400 to-orange-400 rounded-full flex items-center justify-center text-sm font-medium text-white">
               {initials}
             </div>
           </div>
         </header>
 
         {/* Page Content */}
-        <div className="flex-1 overflow-auto p-4 sm:p-6">
+        <div className="dashboard-content flex-1 min-h-0 overflow-auto p-3 sm:p-6">
           <Outlet />
         </div>
       </main>

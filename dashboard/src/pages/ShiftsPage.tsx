@@ -117,7 +117,7 @@ export default function ShiftsPage() {
         <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
           {history.map((shift) => (
             <div key={shift.id} className="px-4 py-3">
-              <button className="w-full flex items-center justify-between text-left" onClick={() => loadSummary(shift)}>
+              <button className="w-full flex items-center justify-between text-start" onClick={() => loadSummary(shift)}>
                 <div>
                   <p className="text-sm font-medium text-gray-800">
                     {formatDate(shift.opened_at)} · {formatTime(shift.opened_at)}

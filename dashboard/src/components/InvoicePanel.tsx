@@ -100,10 +100,10 @@ export default function InvoicePanel({
               <div key={line.id} className="flex items-center gap-3 px-3 py-2 text-sm">
                 <span className="flex-1 text-gray-900">
                   {line.name}
-                  {line.weight && <span className="text-gray-400 text-xs ml-1">({line.weight})</span>}
+                  {line.weight && <span className="text-gray-400 text-xs ms-1">({line.weight})</span>}
                 </span>
                 <span className="text-gray-500">{parseFloat(line.unit_price).toFixed(2)} × {line.quantity}</span>
-                <span className="w-16 text-right font-medium text-gray-900">{parseFloat(line.subtotal).toFixed(2)}</span>
+                <span className="w-16 text-end font-medium text-gray-900">{parseFloat(line.subtotal).toFixed(2)}</span>
               </div>
             ))}
           </div>
@@ -127,7 +127,7 @@ export default function InvoicePanel({
                       <Plus size={13} />
                     </button>
                   </div>
-                  <span className="w-16 text-right text-sm font-medium text-gray-900">{(line.price * line.quantity).toFixed(2)}</span>
+                  <span className="w-16 text-end text-sm font-medium text-gray-900">{(line.price * line.quantity).toFixed(2)}</span>
                 </div>
               ))}
             </div>
