@@ -5,9 +5,11 @@ use App\Models\Hall;
 use App\Models\MenuCategory;
 use App\Models\MenuItem;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Table;
 use App\Models\Tenant;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\Sanctum;
 
@@ -81,6 +83,10 @@ describe('menu prices', function () {
     });
 
     it('keeps an item that already has a negative price off the public menu and out of orders', function () {
+        if (DB::getDriverName() === 'mysql') {
+            $this->markTestSkipped('Fresh MySQL schema forbids legacy negative prices.');
+        }
+
         $legacy = MenuItem::create(['tenant_id' => $this->tenant->id, 'menu_category_id' => $this->category->id, 'base_price' => 0, 'is_available' => true]);
         $legacy->prices()->create(['currency' => $this->tenant->default_currency ?? 'USD', 'price' => -5]);
 
@@ -174,6 +180,45 @@ describe('invoice reversal', function () {
 
         $audit = AuditLog::where('action', 'invoice.reversed')->sole();
         expect($audit->user_id)->toBe($this->owner->id);
+    });
+
+    it('reverses an old invoice that still holds a negative-priced line, and only once', function () {
+        Sanctum::actingAs($this->owner, ['*']);
+        $sale = sellAtTable($this);
+        // A line sold before negative prices were blocked: 10.00 + (-5.00) = 5.00.
+        // Production kept such rows, so its order_items price CHECK was skipped;
+        // a fresh MySQL schema has the CHECK, where such a line cannot exist.
+        if (DB::getDriverName() === 'mysql') {
+            $this->markTestSkipped('Fresh MySQL schema forbids legacy negative-priced lines.');
+        }
+        OrderItem::create(['order_id' => $sale['id'], 'menu_item_id' => $this->item->id, 'name' => 'Legacy', 'unit_price' => -5, 'quantity' => 1, 'subtotal' => -5, 'collected_at' => now()]);
+        Order::whereKey($sale['id'])->update(['subtotal' => 5, 'total' => 5]);
+
+        $response = $this->postJson("/api/orders/{$sale['id']}/reverse", ['reason' => 'Test invoice']);
+
+        $response->assertCreated()->assertJsonPath('reversal.total', '-5.000');
+        $reversal = Order::with('items')->findOrFail($response->json('reversal.id'));
+        expect($reversal->items->pluck('quantity')->all())->each->toBe(-1)
+            ->and((float) $reversal->items->sum('subtotal'))->toBe(-5.0);
+
+        $this->postJson("/api/orders/{$sale['id']}/reverse", ['reason' => 'Again'])->assertUnprocessable();
+        expect(Order::where('reversal_of_order_id', $sale['id'])->count())->toBe(1);
+    });
+
+    it('leaves the invoice, the reversal and the invoice counter untouched when the reversal fails', function () {
+        Sanctum::actingAs($this->owner, ['*']);
+        $sale = sellAtTable($this);
+        $counterBefore = Tenant::find($this->tenant->id)->invoice_counter;
+        OrderItem::creating(fn () => throw new RuntimeException('Simulated database failure'));
+
+        $this->withoutExceptionHandling();
+        expect(fn () => $this->postJson("/api/orders/{$sale['id']}/reverse", ['reason' => 'Will fail']))
+            ->toThrow(RuntimeException::class);
+
+        expect(Order::whereNotNull('reversal_of_order_id')->count())->toBe(0)
+            ->and(Order::find($sale['id'])->reversed_at)->toBeNull()
+            ->and(Tenant::find($this->tenant->id)->invoice_counter)->toBe($counterBefore)
+            ->and(AuditLog::where('action', 'invoice.reversed')->count())->toBe(0);
     });
 
     it('requires a reason', function () {
