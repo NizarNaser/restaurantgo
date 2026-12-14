@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Loader2, PlayCircle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import { useAuthStore } from '../store/authStore';
 
@@ -21,6 +22,7 @@ const SHIFT_RELEVANT_PATHS = ['/dashboard', '/orders', '/halls', '/reservations'
  * hiccup" policy. Only owners/managers (who can actually open one) see it.
  */
 export default function ShiftGate() {
+  const { t } = useTranslation();
   const location = useLocation();
   const isRelevantPage = SHIFT_RELEVANT_PATHS.some(
     (p) => location.pathname === p || location.pathname.startsWith(`${p}/`),
@@ -67,12 +69,12 @@ export default function ShiftGate() {
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl w-full max-w-sm p-6 text-center space-y-4">
         <PlayCircle size={32} className="mx-auto text-[#ff4757]" />
-        <h3 className="text-lg font-bold text-gray-900">Start a new shift?</h3>
-        <p className="text-sm text-gray-500">No work shift is currently open. Opening one groups today's sales together for reporting.</p>
+        <h3 className="text-lg font-bold text-gray-900">{t('shiftGate.title')}</h3>
+        <p className="text-sm text-gray-500">{t('shiftGate.description')}</p>
         <div className="flex gap-2">
-          <button onClick={() => setDismissed(true)} className="btn btn-secondary border border-gray-200 flex-1">Not now</button>
+          <button onClick={() => setDismissed(true)} className="btn btn-secondary border border-gray-200 flex-1">{t('shiftGate.notNow')}</button>
           <button onClick={handleOpen} disabled={opening} className="btn btn-primary flex-1 flex items-center justify-center gap-2">
-            {opening ? <Loader2 size={16} className="animate-spin" /> : 'Start shift'}
+            {opening ? <Loader2 size={16} className="animate-spin" /> : t('shiftGate.start')}
           </button>
         </div>
       </div>

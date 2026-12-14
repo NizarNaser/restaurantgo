@@ -56,6 +56,9 @@ export default function CartPage() {
   const isPickup = !isDineIn && orderType === 'pickup';
   const isOnlineOrder = isDelivery || isPickup;
   const cashAvailable = isOnlineOrder && paymentOptions?.cash === true;
+  // Delivery/pickup need the restaurant's connected payment account (even
+  // for cash). Say so before the customer fills in the form, not after.
+  const onlineOrderingUnavailable = isOnlineOrder && paymentOptions !== undefined && !paymentOptions.online;
   const payCash = cashAvailable && paymentMethod === 'cash';
   // Chose "Dine-in" on the menu page but hasn't actually scanned their
   // table's QR code yet — browsing is fine, but we can't place this order.
@@ -192,6 +195,11 @@ export default function CartPage() {
               </div>
             </div>
 
+            {onlineOrderingUnavailable ? (
+              <div role="alert" className="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-5 mt-5 text-sm">
+                {t('cart.onlineOrderingUnavailable')}
+              </div>
+            ) : (
             <form onSubmit={handlePlaceOrder} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mt-5 space-y-4">
               {isOnlineOrder && (
                 <div>
@@ -305,6 +313,7 @@ export default function CartPage() {
                 {submitting ? <Loader2 size={18} className="animate-spin" /> : t('cart.placeOrder', { amount: money(subtotal, currency) })}
               </button>
             </form>
+            )}
           </>
         )}
       </div>

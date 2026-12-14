@@ -11,6 +11,7 @@ use App\Models\Review;
 use App\Services\CityTranslationService;
 use App\Services\SeoService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Collection;
 
 class MenuController extends Controller
 {
@@ -31,50 +32,53 @@ class MenuController extends Controller
         return response()->json([
             'status' => 'success',
             'data' => [
-                'name'        => $tenant->name,
-                'slug'        => $tenant->slug,
+                'name' => $tenant->name,
+                'slug' => $tenant->slug,
                 'description' => $this->seo->pick($tenant->seo_description, $locale, ''),
-                'avatar'      => $tenant->logo_path ?? null,
+                'avatar' => $tenant->logo_path ?? null,
                 'cover_image' => $tenant->cover_image_path ?? null,
-                'favicon'     => $tenant->favicon_path ?? null,
-                'locale'            => $locale,
-                'default_locale'    => $tenant->default_locale ?? config('app.locale'),
+                'favicon' => $tenant->favicon_path ?? null,
+                'locale' => $locale,
+                'default_locale' => $tenant->default_locale ?? config('app.locale'),
                 'supported_locales' => $tenant->supported_locales ?: [$tenant->default_locale ?? config('app.locale')],
                 // Dine-in only — never shown/charged for delivery orders.
-                'service_charge_rate'         => (float) $tenant->service_charge_rate,
-                'service_charge_message'      => $tenant->service_charge_show_message ? $this->seo->pick($tenant->service_charge_message, $locale) : null,
+                'service_charge_rate' => (float) $tenant->service_charge_rate,
+                'service_charge_message' => $tenant->service_charge_show_message ? $this->seo->pick($tenant->service_charge_message, $locale) : null,
                 // Which payment choices the cart offers for delivery/pickup.
+                // Delivery/pickup of either kind needs an active Connect
+                // account (see OrderCheckoutController), so cash is only
+                // offered alongside it.
                 'payment_options' => [
                     'online' => $tenant->hasActiveConnectAccount(),
-                    'cash'   => $tenant->acceptsCashOrders(),
+                    'cash' => $tenant->hasActiveConnectAccount() && $tenant->acceptsCashOrders(),
                 ],
-                'public_url'  => $this->seo->menuUrl($tenant),
-                'blog_url'    => $this->seo->blogUrl($tenant),
-                'analytics'   => [
+                'public_url' => $this->seo->menuUrl($tenant),
+                'blog_url' => $this->seo->blogUrl($tenant),
+                'analytics' => [
                     'google_analytics_id' => $tenant->google_analytics_id,
-                    'facebook_pixel_id'   => $tenant->facebook_pixel_id,
+                    'facebook_pixel_id' => $tenant->facebook_pixel_id,
                 ],
-                'contact'     => $branch ? [
-                    'phone'         => $branch->phone,
-                    'address'       => $this->seo->pick($branch->address, $locale),
-                    'city'          => $this->cities->translate($branch->city, $locale),
-                    'country'       => $branch->country,
+                'contact' => $branch ? [
+                    'phone' => $branch->phone,
+                    'address' => $this->seo->pick($branch->address, $locale),
+                    'city' => $this->cities->translate($branch->city, $locale),
+                    'country' => $branch->country,
                     'working_hours' => $branch->working_hours,
-                    'latitude'      => $branch->latitude ? (float) $branch->latitude : null,
-                    'longitude'     => $branch->longitude ? (float) $branch->longitude : null,
+                    'latitude' => $branch->latitude ? (float) $branch->latitude : null,
+                    'longitude' => $branch->longitude ? (float) $branch->longitude : null,
                     'maps_embed_url' => $branch->google_maps_embed_url,
                 ] : null,
                 'service_rating' => [
                     'average' => $this->roundRating((clone $serviceReviews)->avg('rating')),
-                    'count'   => (clone $serviceReviews)->count(),
+                    'count' => (clone $serviceReviews)->count(),
                 ],
                 'social' => [
-                    'facebook'  => $tenant->social_facebook_url,
+                    'facebook' => $tenant->social_facebook_url,
                     'instagram' => $tenant->social_instagram_url,
-                    'twitter'   => $tenant->social_twitter_url,
-                    'tiktok'    => $tenant->social_tiktok_url,
-                    'youtube'   => $tenant->social_youtube_url,
-                    'snapchat'  => $tenant->social_snapchat_url,
+                    'twitter' => $tenant->social_twitter_url,
+                    'tiktok' => $tenant->social_tiktok_url,
+                    'youtube' => $tenant->social_youtube_url,
+                    'snapchat' => $tenant->social_snapchat_url,
                 ],
             ],
             'seo' => $this->seo->metaFor(
@@ -97,29 +101,29 @@ class MenuController extends Controller
     {
         $tenant = $this->resolvePublicTenant($slug);
         $startUrl = $this->seo->menuUrl($tenant);
-        $iconUrl  = $tenant->favicon_path ?: $tenant->logo_path;
+        $iconUrl = $tenant->favicon_path ?: $tenant->logo_path;
 
         $icons = $iconUrl
             ? [[
-                'src'   => $iconUrl,
+                'src' => $iconUrl,
                 'sizes' => 'any',
-                'type'  => str_ends_with(strtolower($iconUrl), '.svg') ? 'image/svg+xml' : 'image/png',
+                'type' => str_ends_with(strtolower($iconUrl), '.svg') ? 'image/svg+xml' : 'image/png',
             ]]
             : [];
         $icons[] = ['src' => '/icons/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png'];
         $icons[] = ['src' => '/icons/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png'];
 
         return response()->json([
-            'name'             => $tenant->name,
-            'short_name'       => mb_substr($tenant->name, 0, 20),
-            'description'      => "Order from {$tenant->name} online",
-            'start_url'        => $startUrl . '?pwa=1',
-            'scope'            => $startUrl . '/',
-            'id'               => $startUrl,
-            'display'          => 'standalone',
+            'name' => $tenant->name,
+            'short_name' => mb_substr($tenant->name, 0, 20),
+            'description' => "Order from {$tenant->name} online",
+            'start_url' => $startUrl.'?pwa=1',
+            'scope' => $startUrl.'/',
+            'id' => $startUrl,
+            'display' => 'standalone',
             'background_color' => '#ffffff',
-            'theme_color'      => '#ff4757',
-            'icons'            => $icons,
+            'theme_color' => '#ff4757',
+            'icons' => $icons,
         ])->header('Content-Type', 'application/manifest+json');
     }
 
@@ -142,13 +146,13 @@ class MenuController extends Controller
             ->with('translations')
             ->orderBy('sort_order')
             ->get()
-            ->map(fn(Department $dept) => [
-                'id'   => $dept->id,
+            ->map(fn (Department $dept) => [
+                'id' => $dept->id,
                 'name' => $dept->translation($locale)?->name ?? $dept->name,
             ]);
 
         $items = $this->ratedItemsQuery($tenant->id)
-            ->where('is_available', true)
+            ->available()
             ->orderBy('sort_order')
             ->get();
 
@@ -156,19 +160,19 @@ class MenuController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'data'   => [
+            'data' => [
                 'departments' => $departments,
-                'categories' => $categories->map(fn(MenuCategory $cat) => [
-                    'id'            => $cat->id,
-                    'name'          => $cat->translation($locale)?->name ?? 'Category',
+                'categories' => $categories->map(fn (MenuCategory $cat) => [
+                    'id' => $cat->id,
+                    'name' => $cat->translation($locale)?->name ?? 'Category',
                     'department_id' => $cat->department_id,
                 ]),
-                'items'    => $items->map(fn(MenuItem $item) => $this->serializeItem($item, $locale, $tenant->default_currency)),
-                'trending' => $trending->map(fn(MenuItem $item) => $this->serializeItem($item, $locale, $tenant->default_currency)),
+                'items' => $items->map(fn (MenuItem $item) => $this->serializeItem($item, $locale, $tenant->default_currency)),
+                'trending' => $trending->map(fn (MenuItem $item) => $this->serializeItem($item, $locale, $tenant->default_currency)),
             ],
             'seo' => $this->seo->metaFor(
                 $tenant,
-                ($this->seo->pick($tenant->seo_title, $locale) ?: $tenant->name) . ' — Menu',
+                ($this->seo->pick($tenant->seo_title, $locale) ?: $tenant->name).' — Menu',
                 $this->seo->pick($tenant->seo_description, $locale),
                 $this->seo->menuUrl($tenant),
             ),
@@ -185,7 +189,7 @@ class MenuController extends Controller
         $locale = $this->resolvePublicLocale($tenant);
 
         $item = $this->ratedItemsQuery($tenant->id)
-            ->where('is_available', true)
+            ->available()
             ->with('category.translations')
             ->findOrFail($itemId);
 
@@ -193,31 +197,31 @@ class MenuController extends Controller
 
         $related = $this->ratedItemsQuery($tenant->id)
             ->where('id', '!=', $item->id)
-            ->where('is_available', true)
+            ->available()
             ->where('menu_category_id', $item->menu_category_id)
             ->orderBy('sort_order')
             ->limit(4)
             ->get();
 
-        $canonical = $this->seo->menuUrl($tenant) . '/item/' . $item->id;
-        $image     = $item->imageUrl();
+        $canonical = $this->seo->menuUrl($tenant).'/item/'.$item->id;
+        $image = $item->imageUrl();
 
         return response()->json([
             'status' => 'success',
-            'data'   => array_merge($this->serializeItem($item, $locale, $tenant->default_currency), [
+            'data' => array_merge($this->serializeItem($item, $locale, $tenant->default_currency), [
                 'category_name' => $item->category?->translation($locale)?->name,
-                'reviews'       => $reviews->map(fn(Review $r) => [
-                    'id'            => $r->id,
+                'reviews' => $reviews->map(fn (Review $r) => [
+                    'id' => $r->id,
                     'customer_name' => $r->customer_name,
-                    'rating'        => $r->rating,
-                    'comment'       => $r->comment,
-                    'created_at'    => $r->created_at->toIso8601String(),
+                    'rating' => $r->rating,
+                    'comment' => $r->comment,
+                    'created_at' => $r->created_at->toIso8601String(),
                 ]),
             ]),
-            'related' => $related->map(fn(MenuItem $i) => $this->serializeItem($i, $locale, $tenant->default_currency)),
-            'seo'     => $this->seo->metaFor(
+            'related' => $related->map(fn (MenuItem $i) => $this->serializeItem($i, $locale, $tenant->default_currency)),
+            'seo' => $this->seo->metaFor(
                 $tenant,
-                $this->seo->pick($item->seo_title, $locale) ?: (($item->translation($locale)?->name ?: 'Item') . ' — ' . $tenant->name),
+                $this->seo->pick($item->seo_title, $locale) ?: (($item->translation($locale)?->name ?: 'Item').' — '.$tenant->name),
                 $this->seo->pick($item->seo_description, $locale) ?: ($item->translation($locale)?->description ?: $this->seo->pick($tenant->seo_description, $locale)),
                 $canonical,
                 $item->seo_og_image ?: $image,
@@ -239,7 +243,7 @@ class MenuController extends Controller
      * Featured items first; if the tenant hasn't flagged any, fall back to
      * the best-reviewed items so "Trending" is never an empty section.
      *
-     * @param  \Illuminate\Support\Collection<int, MenuItem>  $items  already-loaded items to fall back on
+     * @param  Collection<int, MenuItem>  $items  already-loaded items to fall back on
      */
     private function trendingItems(int $tenantId, $items)
     {
@@ -250,7 +254,7 @@ class MenuController extends Controller
         }
 
         return $items
-            ->filter(fn(MenuItem $i) => $i->reviews_count > 0)
+            ->filter(fn (MenuItem $i) => $i->reviews_count > 0)
             ->sortByDesc('avg_rating')
             ->take(8)
             ->values();
@@ -259,20 +263,20 @@ class MenuController extends Controller
     private function serializeItem(MenuItem $item, string $locale, string $currency): array
     {
         return [
-            'id'            => $item->id,
-            'category_id'   => $item->menu_category_id,
-            'name'          => $item->translation($locale)?->name ?? 'Item',
-            'description'   => $item->translation($locale)?->description,
-            'weight'        => $item->weight,
-            'tags'          => $item->tags ?? [],
-            'is_featured'   => (bool) $item->is_featured,
-            'is_available'  => (bool) $item->is_available,
-            'price'         => $item->prices->first()?->price ?? $item->base_price ?? 0,
-            'currency'      => $item->prices->first()?->currency ?? $currency,
-            'image_url'         => $item->imageUrl(),
-            'image_thumb_url'   => $item->imageUrl('thumb'),
-            'image_card_url'    => $item->imageUrl('card'),
-            'avg_rating'    => $this->roundRating($item->avg_rating),
+            'id' => $item->id,
+            'category_id' => $item->menu_category_id,
+            'name' => $item->translation($locale)?->name ?? 'Item',
+            'description' => $item->translation($locale)?->description,
+            'weight' => $item->weight,
+            'tags' => $item->tags ?? [],
+            'is_featured' => (bool) $item->is_featured,
+            'is_available' => (bool) $item->is_available,
+            'price' => $item->prices->first()?->price ?? $item->base_price ?? 0,
+            'currency' => $item->prices->first()?->currency ?? $currency,
+            'image_url' => $item->imageUrl(),
+            'image_thumb_url' => $item->imageUrl('thumb'),
+            'image_card_url' => $item->imageUrl('card'),
+            'avg_rating' => $this->roundRating($item->avg_rating),
             'reviews_count' => (int) ($item->reviews_count ?? 0),
         ];
     }

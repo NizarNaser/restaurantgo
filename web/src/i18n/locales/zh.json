@@ -218,7 +218,9 @@
       "ownerName": "您的全名",
       "email": "电子邮箱",
       "password": "密码",
-      "passwordConfirmation": "确认密码"
+      "passwordConfirmation": "确认密码",
+      "country": "国家/地区",
+      "currency": "货币"
     },
     "dashboardLanguage": {
       "label": "控制面板语言"
@@ -241,5 +243,10 @@
   },
   "betaBanner": {
     "message": "🚧 {{appName}} 目前处于测试运行阶段（Beta）——部分功能可能仍会调整。感谢您的试用！"
+  },
+  "notFound": {
+    "title": "页面未找到",
+    "body": "您要查找的页面不存在或已被移动。",
+    "back": "返回首页"
   }
 }

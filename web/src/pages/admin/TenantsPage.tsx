@@ -159,7 +159,7 @@ export default function TenantsPage() {
         </button>
       </div>
 
-      <div className="mt-6 card overflow-hidden">
+      <div className="mt-6 card overflow-x-auto">
         <table className="w-full text-right text-sm">
           <thead className="bg-gray-50 text-gray-500 border-b border-gray-200">
             <tr>
@@ -243,9 +243,9 @@ export default function TenantsPage() {
               </select>
               <hr className="border-gray-100" />
               <input name="owner_name" required placeholder="اسم صاحب المطعم" className="input" value={createForm.owner_name} onChange={handleCreateChange} />
-              <input name="owner_email" type="email" required placeholder="البريد الإلكتروني" className="input" value={createForm.owner_email} onChange={handleCreateChange} />
-              <input name="owner_password" type="password" required placeholder="كلمة المرور" className="input" value={createForm.owner_password} onChange={handleCreateChange} />
-              <input name="owner_password_confirmation" type="password" required placeholder="تأكيد كلمة المرور" className="input" value={createForm.owner_password_confirmation} onChange={handleCreateChange} />
+              <input name="owner_email" type="email" autoComplete="off" required placeholder="البريد الإلكتروني" className="input" value={createForm.owner_email} onChange={handleCreateChange} />
+              <input name="owner_password" type="password" autoComplete="new-password" required placeholder="كلمة المرور" className="input" value={createForm.owner_password} onChange={handleCreateChange} />
+              <input name="owner_password_confirmation" type="password" autoComplete="new-password" required placeholder="تأكيد كلمة المرور" className="input" value={createForm.owner_password_confirmation} onChange={handleCreateChange} />
               <p className="text-xs text-gray-400">سيبدأ المطعم مفعّلاً مباشرة على الخطة المختارة دون الحاجة لعملية دفع.</p>
               <button type="submit" disabled={creating} className="btn btn-primary w-full">
                 {creating ? <Loader2 size={18} className="animate-spin" /> : 'إنشاء المطعم'}

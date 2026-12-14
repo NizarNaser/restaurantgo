@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { MessageCircle, X, Send, Loader2, Sparkles } from 'lucide-react';
 import api from '../api/axios';
@@ -12,7 +13,15 @@ interface ChatMessage {
 const BUTTON_SIZE = 56;
 const PANEL_GAP = 16;
 
-export default function AssistantWidget() {
+// In RTL the sidebar sits on the right, so the default spot moves to the
+// left edge to keep the button off the navigation.
+const defaultFabPos = () => ({
+  right: document.documentElement.dir === 'rtl' ? Math.max(8, window.innerWidth - BUTTON_SIZE - 24) : 24,
+  bottom: 24,
+});
+
+export default function AssistantWidget({ hidden = false }: { hidden?: boolean }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -21,7 +30,7 @@ export default function AssistantWidget() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  const { pos, dragHandlers, wasDragged } = useDraggableFab('rg_assistant_fab_pos_dashboard', { right: 24, bottom: 24 }, BUTTON_SIZE);
+  const { pos, dragHandlers, wasDragged } = useDraggableFab('rg_assistant_fab_pos_dashboard', defaultFabPos(), BUTTON_SIZE);
   const [panelPos, setPanelPos] = useState({ right: pos.right, bottom: pos.bottom + BUTTON_SIZE + PANEL_GAP });
 
   useLayoutEffect(() => {
@@ -55,7 +64,7 @@ export default function AssistantWidget() {
       const res = await api.post('/assistant/chat', { messages: nextMessages });
       setMessages([...nextMessages, { role: 'assistant', content: res.data.reply }]);
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Could not reach the assistant, please try again.');
+      setError(err.response?.data?.message || t('assistant.unreachable'));
     } finally {
       setLoading(false);
     }
@@ -67,6 +76,8 @@ export default function AssistantWidget() {
       handleSend();
     }
   };
+
+  if (hidden) return null;
 
   return (
     <>
@@ -80,7 +91,7 @@ export default function AssistantWidget() {
             <span className="font-semibold text-sm flex items-center gap-2">
               <Sparkles size={16} /> {APP_NAME} Assistant
             </span>
-            <button onClick={() => setOpen(false)} className="text-white/70 hover:text-white" aria-label="Close">
+            <button onClick={() => setOpen(false)} className="text-white/70 hover:text-white" aria-label={t('assistant.close')}>
               <X size={18} />
             </button>
           </div>
@@ -117,7 +128,7 @@ export default function AssistantWidget() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask a question..."
+              placeholder={t('assistant.placeholder')}
               rows={1}
               className="input flex-1 resize-none max-h-24"
             />
@@ -126,7 +137,7 @@ export default function AssistantWidget() {
               onClick={handleSend}
               disabled={loading || !input.trim()}
               className="btn btn-primary p-2.5 shrink-0"
-              aria-label="Send"
+              aria-label={t('assistant.send')}
             >
               <Send size={16} />
             </button>
@@ -140,7 +151,7 @@ export default function AssistantWidget() {
         {...dragHandlers}
         style={{ right: pos.right, bottom: pos.bottom, touchAction: 'none' }}
         className="fixed w-14 h-14 rounded-full bg-[#ff4757] text-white shadow-lg flex items-center justify-center hover:bg-[#e63e4d] transition-colors z-40 cursor-grab active:cursor-grabbing"
-        aria-label="Toggle assistant"
+        aria-label={t('assistant.toggle')}
       >
         {open ? <X size={22} /> : <MessageCircle size={22} />}
       </button>

@@ -218,7 +218,9 @@
       "ownerName": "Ihr vollständiger Name",
       "email": "E-Mail-Adresse",
       "password": "Passwort",
-      "passwordConfirmation": "Passwort bestätigen"
+      "passwordConfirmation": "Passwort bestätigen",
+      "country": "Land",
+      "currency": "Währung"
     },
     "dashboardLanguage": {
       "label": "Sprache des Kontrollzentrums"
@@ -241,5 +243,10 @@
   },
   "betaBanner": {
     "message": "🚧 {{appName}} läuft derzeit im Testbetrieb (Beta) — einige Funktionen können sich noch ändern. Danke fürs Ausprobieren!"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+    "back": "Zur Startseite"
   }
 }

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Loader2, Users, Phone, Mail, Calendar, Clock, PartyPopper, Check, X, CheckCheck } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
+import { formatDateTime } from '../lib/datetime';
 
 type Status = 'pending' | 'confirmed' | 'cancelled' | 'completed';
 
@@ -32,13 +34,14 @@ const STATUS_STYLES: Record<Status, string> = {
   completed: 'bg-blue-100 text-blue-700',
 };
 
-const STATUS_ACTIONS: { status: Status; label: string; icon: typeof Check }[] = [
-  { status: 'confirmed', label: 'Confirm', icon: Check },
-  { status: 'completed', label: 'Mark completed', icon: CheckCheck },
-  { status: 'cancelled', label: 'Cancel', icon: X },
+const STATUS_ACTIONS: { status: Status; labelKey: string; icon: typeof Check }[] = [
+  { status: 'confirmed', labelKey: 'reservations.actions.confirm', icon: Check },
+  { status: 'completed', labelKey: 'reservations.actions.complete', icon: CheckCheck },
+  { status: 'cancelled', labelKey: 'reservations.actions.cancel', icon: X },
 ];
 
 export default function ReservationsPage() {
+  const { t } = useTranslation();
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<'' | Status>('');
@@ -74,7 +77,7 @@ export default function ReservationsPage() {
         prev.map((r) => (r.id === reservation.id ? { ...r, status } : r)),
       );
     } catch (error: any) {
-      alert(error?.response?.data?.message || 'Failed to update the reservation.');
+      alert(error?.response?.data?.message || t('reservations.updateFailed'));
     } finally {
       setUpdatingId(null);
     }
@@ -84,9 +87,9 @@ export default function ReservationsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Reservations</h2>
+          <h2 className="text-2xl font-bold text-gray-900">{t('reservations.title')}</h2>
           <p className="text-sm text-gray-500">
-            Table and event bookings coming in from your restaurant's public page.
+            {t('reservations.subtitle')}
           </p>
         </div>
         <select
@@ -97,11 +100,10 @@ export default function ReservationsPage() {
           }}
           className="px-3 py-2 border border-gray-200 rounded-lg bg-white text-gray-700"
         >
-          <option value="">All statuses</option>
-          <option value="pending">Pending</option>
-          <option value="confirmed">Confirmed</option>
-          <option value="completed">Completed</option>
-          <option value="cancelled">Cancelled</option>
+          <option value="">{t('reservations.allStatuses')}</option>
+          {(['pending', 'confirmed', 'completed', 'cancelled'] as Status[]).map((status) => (
+            <option key={status} value={status}>{t(`reservations.status.${status}`)}</option>
+          ))}
         </select>
       </div>
 
@@ -113,18 +115,20 @@ export default function ReservationsPage() {
         ) : reservations.length === 0 ? (
           <div className="p-12 text-center text-gray-500">
             <Calendar size={32} className="mx-auto mb-3 text-gray-300" />
-            No reservations{statusFilter ? ` with status "${statusFilter}"` : ''} yet.
+            {statusFilter
+              ? t('reservations.emptyWithStatus', { status: t(`reservations.status.${statusFilter}`) })
+              : t('reservations.empty')}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-gray-50 text-left text-gray-500">
                 <tr>
-                  <th className="px-5 py-3 font-medium">Guest</th>
-                  <th className="px-5 py-3 font-medium">When</th>
-                  <th className="px-5 py-3 font-medium">Party</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="px-5 py-3 font-medium text-right">Actions</th>
+                  <th className="px-5 py-3 font-medium">{t('reservations.columns.guest')}</th>
+                  <th className="px-5 py-3 font-medium">{t('reservations.columns.when')}</th>
+                  <th className="px-5 py-3 font-medium">{t('reservations.columns.party')}</th>
+                  <th className="px-5 py-3 font-medium">{t('reservations.columns.status')}</th>
+                  <th className="px-5 py-3 font-medium text-end">{t('reservations.columns.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -149,7 +153,7 @@ export default function ReservationsPage() {
                     <td className="px-5 py-3 text-gray-700">
                       <div className="flex items-center gap-1.5">
                         <Clock size={14} className="text-gray-400" />
-                        {new Date(r.reserved_at).toLocaleString()}
+                        {formatDateTime(r.reserved_at)}
                       </div>
                       {r.type === 'event' && r.event_name && (
                         <div className="text-xs text-gray-500 flex items-center gap-1 mt-1">
@@ -166,7 +170,7 @@ export default function ReservationsPage() {
                     </td>
                     <td className="px-5 py-3">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${STATUS_STYLES[r.status]}`}>
-                        {r.status}
+                        {t(`reservations.status.${r.status}`)}
                       </span>
                     </td>
                     <td className="px-5 py-3">
@@ -178,7 +182,7 @@ export default function ReservationsPage() {
                             <button
                               key={action.status}
                               onClick={() => updateStatus(r, action.status)}
-                              title={action.label}
+                              title={t(action.labelKey)}
                               className={`p-2 rounded-lg hover:bg-gray-100 ${
                                 action.status === 'cancelled'
                                   ? 'text-gray-400 hover:text-red-600 hover:bg-red-50'
@@ -208,17 +212,17 @@ export default function ReservationsPage() {
             disabled={page <= 1}
             className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 disabled:opacity-40"
           >
-            Previous
+            {t('common.previous')}
           </button>
           <span className="text-sm text-gray-500">
-            Page {page} of {lastPage}
+            {t('common.pageOf', { page, lastPage })}
           </span>
           <button
             onClick={() => setPage((p) => Math.min(lastPage, p + 1))}
             disabled={page >= lastPage}
             className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 disabled:opacity-40"
           >
-            Next
+            {t('common.next')}
           </button>
         </div>
       )}

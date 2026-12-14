@@ -77,7 +77,8 @@
     "payCashOnDelivery": "Efectivo a la entrega",
     "payCashAtPickup": "Efectivo al recoger",
     "cashDeliveryPaymentNote": "Paga al repartidor en efectivo cuando llegue tu pedido.",
-    "cashPickupPaymentNote": "Paga en efectivo al recoger tu pedido en el restaurante."
+    "cashPickupPaymentNote": "Paga en efectivo al recoger tu pedido en el restaurante.",
+    "onlineOrderingUnavailable": "Este restaurante aún no acepta pedidos en línea a domicilio o para recoger. Puedes pedir en el local escaneando el código QR de tu mesa o contactar directamente con el restaurante."
   },
   "order": {
     "steps": {

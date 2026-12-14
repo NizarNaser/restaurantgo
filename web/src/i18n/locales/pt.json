@@ -218,7 +218,9 @@
       "ownerName": "Seu nome completo",
       "email": "Endereço de e-mail",
       "password": "Senha",
-      "passwordConfirmation": "Confirmar senha"
+      "passwordConfirmation": "Confirmar senha",
+      "country": "País",
+      "currency": "Moeda"
     },
     "dashboardLanguage": {
       "label": "Idioma do painel de controle"
@@ -241,5 +243,10 @@
   },
   "betaBanner": {
     "message": "🚧 O {{appName}} está atualmente em versão beta — alguns recursos ainda podem mudar. Obrigado por experimentar!"
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "body": "A página que você procura não existe ou foi movida.",
+    "back": "Voltar ao início"
   }
 }

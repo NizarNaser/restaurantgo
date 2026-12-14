@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Public\Concerns\ResolvesPublicTenant;
 use App\Models\MenuCategory;
+use App\Models\MenuItem;
 use App\Services\SeoService;
 use Illuminate\View\View;
 
@@ -37,22 +38,22 @@ class SeoRenderController extends Controller
             ->orderBy('sort_order')
             ->get();
 
-        $items = \App\Models\MenuItem::where('tenant_id', $tenant->id)
-            ->where('is_available', true)
+        $items = MenuItem::where('tenant_id', $tenant->id)
+            ->available()
             ->with(['translations', 'prices'])
             ->orderBy('sort_order')
             ->get();
 
         return view('public.menu-preview', [
-            'tenant'     => $tenant,
-            'locale'     => $locale,
-            'branch'     => $branch,
+            'tenant' => $tenant,
+            'locale' => $locale,
+            'branch' => $branch,
             'categories' => $categories,
-            'items'      => $items,
-            'menuUrl'    => $this->seo->menuUrl($tenant),
-            'seo'        => $this->seo->metaFor(
+            'items' => $items,
+            'menuUrl' => $this->seo->menuUrl($tenant),
+            'seo' => $this->seo->metaFor(
                 $tenant,
-                ($this->seo->pick($tenant->seo_title, $locale) ?: $tenant->name) . ' — Menu',
+                ($this->seo->pick($tenant->seo_title, $locale) ?: $tenant->name).' — Menu',
                 $this->seo->pick($tenant->seo_description, $locale),
                 $this->seo->menuUrl($tenant),
             ),

@@ -64,7 +64,7 @@ export default function AuditLogsPage() {
         />
       </div>
 
-      <div className="mt-4 card overflow-hidden">
+      <div className="mt-4 card overflow-x-auto">
         {loading ? (
           <div className="flex justify-center py-20"><Loader2 className="animate-spin text-gray-400" /></div>
         ) : (

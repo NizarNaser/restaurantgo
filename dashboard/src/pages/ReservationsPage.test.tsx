@@ -38,7 +38,7 @@ describe('ReservationsPage', () => {
 
     expect(await screen.findByText('Layla H.')).toBeInTheDocument();
     expect(screen.getByText('+961 70 000 000')).toBeInTheDocument();
-    expect(screen.getByText('pending')).toBeInTheDocument();
+    expect(screen.getByText('Pending', { selector: 'span' })).toBeInTheDocument();
   });
 
   it('confirms a reservation and updates its status', async () => {
@@ -52,7 +52,7 @@ describe('ReservationsPage', () => {
     await waitFor(() => {
       expect(mockedApi.put).toHaveBeenCalledWith('/reservations/1', { status: 'confirmed' });
     });
-    expect(await screen.findByText('confirmed')).toBeInTheDocument();
+    expect(await screen.findByText('Confirmed', { selector: 'span' })).toBeInTheDocument();
   });
 
   it('refetches with a status filter when the dropdown changes', async () => {

@@ -796,6 +796,7 @@ export default function MenuPage() {
                   <input
                     type="number"
                     step="0.01"
+                    min="0"
                     required
                     className="input flex-1"
                     placeholder="12.99"

@@ -77,7 +77,8 @@
     "payCashOnDelivery": "Barzahlung bei Lieferung",
     "payCashAtPickup": "Barzahlung bei Abholung",
     "cashDeliveryPaymentNote": "Bezahle den Fahrer bar, wenn deine Bestellung ankommt.",
-    "cashPickupPaymentNote": "Bezahle bar, wenn du deine Bestellung im Restaurant abholst."
+    "cashPickupPaymentNote": "Bezahle bar, wenn du deine Bestellung im Restaurant abholst.",
+    "onlineOrderingUnavailable": "Dieses Restaurant nimmt noch keine Liefer- oder Abholbestellungen online an. Sie können im Restaurant über den QR-Code am Tisch bestellen oder das Restaurant direkt kontaktieren."
   },
   "order": {
     "steps": {

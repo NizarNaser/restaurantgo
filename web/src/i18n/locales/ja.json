@@ -218,7 +218,9 @@
       "ownerName": "お名前（フルネーム）",
       "email": "メールアドレス",
       "password": "パスワード",
-      "passwordConfirmation": "パスワード（確認）"
+      "passwordConfirmation": "パスワード（確認）",
+      "country": "国",
+      "currency": "通貨"
     },
     "dashboardLanguage": {
       "label": "コントロールパネルの言語"
@@ -241,5 +243,10 @@
   },
   "betaBanner": {
     "message": "🚧 {{appName}} は現在ベータ版として試験運用中です — 一部の機能は今後変更される場合があります。ご利用ありがとうございます！"
+  },
+  "notFound": {
+    "title": "ページが見つかりません",
+    "body": "お探しのページは存在しないか、移動しました。",
+    "back": "ホームに戻る"
   }
 }

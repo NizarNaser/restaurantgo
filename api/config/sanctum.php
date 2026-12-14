@@ -54,6 +54,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Per-login token lifetimes (minutes)
+    |--------------------------------------------------------------------------
+    |
+    | Every login token gets its own expiry (see App\Models\User::issueApiToken).
+    | Platform staff (company admin panel) get a short one; restaurant staff a
+    | longer one, since POS tablets and kitchen screens stay logged in for a
+    | whole service. Logging out always revokes the token at once.
+    |
+    */
+
+    'platform_token_minutes' => (int) env('SANCTUM_PLATFORM_TOKEN_MINUTES', 8 * 60),
+    'tenant_token_minutes' => (int) env('SANCTUM_TENANT_TOKEN_MINUTES', 7 * 24 * 60),
+    'impersonation_token_minutes' => (int) env('SANCTUM_IMPERSONATION_TOKEN_MINUTES', 60),
+
+    /*
+    |--------------------------------------------------------------------------
     | Token Prefix
     |--------------------------------------------------------------------------
     |

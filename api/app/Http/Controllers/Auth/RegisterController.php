@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Branch;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\Tenant;
@@ -39,7 +40,12 @@ class RegisterController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'unique:users'],
             'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()],
-            'timezone' => ['nullable', 'timezone'],
+            // Sent by the sign-up form from the browser (time zone) and the
+            // owner's choice (country, currency) — no more UTC/USD defaults
+            // for a restaurant somewhere else.
+            'timezone' => ['nullable', 'timezone:all'],
+            'country' => ['nullable', 'string', 'size:2', 'alpha'],
+            'currency' => ['nullable', 'string', 'size:3', 'alpha'],
             'locale' => ['nullable', 'string', 'max:10'],
             'supported_locales' => ['required', 'array', 'min:1'],
             'supported_locales.*' => ['string', 'max:10'],
@@ -69,8 +75,19 @@ class RegisterController extends Controller
                 'default_locale' => $validated['locale'] ?? $validated['supported_locales'][0],
                 'supported_locales' => $validated['supported_locales'],
                 'timezone' => $validated['timezone'] ?? 'UTC',
-                'default_currency' => 'USD',
+                'default_currency' => strtoupper($validated['currency'] ?? 'USD'),
             ]);
+
+            // The restaurant's main branch, so its country (phone prefixes,
+            // maps, discount card numbers) is right from the start.
+            if (! empty($validated['country'])) {
+                Branch::create([
+                    'tenant_id' => $tenant->id,
+                    'name' => $tenant->name,
+                    'country' => strtoupper($validated['country']),
+                    'is_active' => true,
+                ]);
+            }
 
             if ($isFree) {
                 Subscription::create([
@@ -95,7 +112,7 @@ class RegisterController extends Controller
 
             $user->notify(new WelcomeTenant($tenant));
 
-            $token = $user->createToken('auth_token')->plainTextToken;
+            $token = $user->issueApiToken('auth_token');
 
             return response()->json([
                 'message' => $isFree

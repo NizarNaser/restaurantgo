@@ -124,7 +124,7 @@ export default function StaffPage() {
         <button onClick={openCreate} className="btn btn-primary"><Plus size={18} className="ml-2" /> إضافة موظف</button>
       </div>
 
-      <div className="mt-6 card overflow-hidden">
+      <div className="mt-6 card overflow-x-auto">
         <table className="w-full text-right text-sm">
           <thead className="bg-gray-50 text-gray-500 border-b border-gray-200">
             <tr>
@@ -184,8 +184,8 @@ export default function StaffPage() {
           {editingId && form.login_email ? (
             <div className="space-y-3 border-t border-gray-100 pt-3">
               <p className="text-sm font-medium text-gray-700">دخول لوحة تحكم الشركة</p>
-              <input name="login_email" type="email" required placeholder="بريد الدخول" className="input" value={form.login_email} onChange={handleChange} />
-              <input name="login_password" type="password" placeholder="كلمة مرور جديدة (اتركها فارغة لعدم التغيير)" className="input" value={form.login_password} onChange={handleChange} />
+              <input name="login_email" type="email" autoComplete="off" required placeholder="بريد الدخول" className="input" value={form.login_email} onChange={handleChange} />
+              <input name="login_password" type="password" autoComplete="new-password" placeholder="كلمة مرور جديدة (اتركها فارغة لعدم التغيير)" className="input" value={form.login_password} onChange={handleChange} />
               <select name="role" className="input bg-white" value={form.role} onChange={handleChange}>
                 <option value="super_admin">مدير عام (كل الصلاحيات)</option>
                 <option value="finance_manager">مسؤول مالي</option>
@@ -205,8 +205,8 @@ export default function StaffPage() {
 
               {form.create_login && (
                 <div className="space-y-3 border-t border-gray-100 pt-3">
-                  <input name="login_email" type="email" required placeholder="بريد الدخول" className="input" value={form.login_email} onChange={handleChange} />
-                  <input name="login_password" type="password" required placeholder="كلمة المرور" className="input" value={form.login_password} onChange={handleChange} />
+                  <input name="login_email" type="email" autoComplete="off" required placeholder="بريد الدخول" className="input" value={form.login_email} onChange={handleChange} />
+                  <input name="login_password" type="password" autoComplete="new-password" required placeholder="كلمة المرور" className="input" value={form.login_password} onChange={handleChange} />
                   <select name="role" className="input bg-white" value={form.role} onChange={handleChange}>
                     <option value="super_admin">مدير عام (كل الصلاحيات)</option>
                     <option value="finance_manager">مسؤول مالي</option>

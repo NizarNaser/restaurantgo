@@ -218,7 +218,9 @@
       "ownerName": "Votre nom complet",
       "email": "Adresse e-mail",
       "password": "Mot de passe",
-      "passwordConfirmation": "Confirmer le mot de passe"
+      "passwordConfirmation": "Confirmer le mot de passe",
+      "country": "Pays",
+      "currency": "Devise"
     },
     "dashboardLanguage": {
       "label": "Langue du tableau de bord"
@@ -241,5 +243,10 @@
   },
   "betaBanner": {
     "message": "🚧 {{appName}} est actuellement en version bêta — certaines fonctionnalités peuvent encore changer. Merci de l'essayer !"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "La page que vous cherchez n'existe pas ou a été déplacée.",
+    "back": "Retour à l'accueil"
   }
 }

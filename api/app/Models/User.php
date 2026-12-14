@@ -10,7 +10,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, HasRoles;
+    use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
     protected $fillable = [
         'tenant_id', 'branch_id', 'employee_id', 'name', 'email', 'password',
@@ -24,11 +24,11 @@ class User extends Authenticatable
     ];
 
     protected $casts = [
-        'email_verified_at'        => 'datetime',
-        'two_factor_confirmed_at'  => 'datetime',
-        'last_login_at'            => 'datetime',
-        'password'                 => 'hashed',
-        'is_active'                => 'boolean',
+        'email_verified_at' => 'datetime',
+        'two_factor_confirmed_at' => 'datetime',
+        'last_login_at' => 'datetime',
+        'password' => 'hashed',
+        'is_active' => 'boolean',
     ];
 
     // ── Relations ──────────────────────────────────────────────
@@ -72,5 +72,20 @@ class User extends Authenticatable
     public function scopeForTenant($query, int $tenantId)
     {
         return $query->where('tenant_id', $tenantId);
+    }
+
+    /**
+     * A login token that expires on its own: short for platform staff,
+     * longer for restaurant staff (see config/sanctum.php).
+     *
+     * @param  array<int, string>  $abilities
+     */
+    public function issueApiToken(string $name, array $abilities = ['*'], ?int $minutes = null): string
+    {
+        $minutes ??= $this->tenant_id === null
+            ? config('sanctum.platform_token_minutes')
+            : config('sanctum.tenant_token_minutes');
+
+        return $this->createToken($name, $abilities, now()->addMinutes($minutes))->plainTextToken;
     }
 }

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { ChefHat, Play, CheckCircle2, EyeOff, Loader2, Clock, LogOut } from 'lucide-react';
+import { ChefHat, Play, CheckCircle2, EyeOff, Loader2, Clock, LogOut, ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import { useAuthStore } from '../store/authStore';
+import { formatTime } from '../lib/datetime';
 
 /**
  * Fully self-contained login screen for a kitchen/bar kiosk — deliberately
@@ -137,7 +138,7 @@ function TicketCard({ ticket, onStart, onFinish, onCollect, busy }: {
           {ticket.hall_name && <p className="text-xs text-gray-400">{ticket.hall_name}</p>}
         </div>
         <span className="text-xs text-gray-400 flex items-center gap-1">
-          <Clock size={12} /> {new Date(ticket.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+          <Clock size={12} /> {formatTime(ticket.created_at, { hour: '2-digit', minute: '2-digit' })}
         </span>
       </div>
 
@@ -173,13 +174,31 @@ export default function KitchenDisplayPage() {
   const navigate = useNavigate();
   const departmentId = searchParams.get('department');
 
-  // Fully standalone screen — no link back into the dashboard anywhere on
-  // this page, and no dependency on DashboardLayout/AuthLayout/the shared
-  // /login route. It does its own auth/permission check and provides its
-  // own login form and logout.
+  // Standalone screen — no dependency on DashboardLayout/AuthLayout/the
+  // shared /login route. It does its own auth/permission check and provides
+  // its own login form and logout.
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const user = useAuthStore((s) => s.user);
+  const fetchUser = useAuthStore((s) => s.fetchUser);
   const hasPermission = useAuthStore((s) => s.hasPermission);
+  const hasRole = useAuthStore((s) => s.hasRole);
   const logout = useAuthStore((s) => s.logout);
+
+  // Opened directly (or after a reload) only the token is known — load the
+  // user, or every permission check below fails and even the owner is told
+  // they have no access.
+  useEffect(() => {
+    if (isAuthenticated && !user) fetchUser();
+  }, [isAuthenticated, user, fetchUser]);
+
+  // A dedicated kitchen-screen login stays on this screen; everyone else
+  // (owner, manager, waiter) gets a way back to the dashboard.
+  const canGoBack = !!user && !hasRole('kitchen_display');
+  const backButton = canGoBack && (
+    <button onClick={() => navigate('/dashboard')} className="text-xs text-gray-500 hover:text-gray-800 flex items-center gap-1.5">
+      <ArrowLeft size={12} className="rtl:rotate-180" /> {t('kds.backToDashboard')}
+    </button>
+  );
 
   const handleLogout = async () => {
     // No navigate('/login') here on purpose — this screen shows its own
@@ -241,12 +260,21 @@ export default function KitchenDisplayPage() {
     return <KitchenLoginScreen />;
   }
 
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Loader2 className="animate-spin text-gray-400" size={32} />
+      </div>
+    );
+  }
+
   if (!hasPermission('use kitchen display')) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
         <div className="max-w-sm text-center space-y-4">
           <ChefHat size={40} className="mx-auto text-gray-300" />
           <p className="text-gray-600">{t('kds.noAccess')}</p>
+          {backButton && <div className="flex justify-center">{backButton}</div>}
           <button onClick={handleLogout} className="text-sm text-gray-400 hover:text-red-500 flex items-center gap-1.5 mx-auto">
             <LogOut size={14} /> {t('nav.logout')}
           </button>
@@ -259,6 +287,7 @@ export default function KitchenDisplayPage() {
     return (
       <div className="min-h-screen bg-gray-50 flex flex-col">
         <div className="flex justify-end items-center gap-4 p-4">
+          {backButton}
           <button onClick={handleLogout} className="text-xs text-gray-400 hover:text-red-500 flex items-center gap-1.5">
             <LogOut size={12} /> {t('nav.logout')}
           </button>
@@ -294,6 +323,7 @@ export default function KitchenDisplayPage() {
           <ChefHat className="text-[#ff4757]" size={22} /> {departmentName ?? t('kds.title')}
         </h1>
         <div className="flex items-center gap-4">
+          {backButton}
           <button onClick={() => navigate('/kds')} className="text-xs text-gray-400 hover:text-gray-600">{t('kds.switchScreen')}</button>
           <button onClick={handleLogout} className="text-xs text-gray-400 hover:text-red-500 flex items-center gap-1.5">
             <LogOut size={12} /> {t('nav.logout')}

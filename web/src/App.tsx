@@ -9,6 +9,7 @@ const DirectoryPage = lazy(() => import('./pages/DirectoryPage'));
 const RestaurantDetailPage = lazy(() => import('./pages/RestaurantDetailPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'));
 const AdminOverviewPage = lazy(() => import('./pages/admin/AdminOverviewPage'));
@@ -44,6 +45,7 @@ function App() {
             <Route path="/restaurants/:slug" element={<RestaurantDetailPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
 
           <Route path="/admin/login" element={<AdminLoginPage />} />
@@ -62,9 +64,10 @@ function App() {
             <Route path="/admin/contact-messages" element={<ContactMessagesPage />} />
             <Route path="/admin/seo" element={<PlatformSeoPage />} />
             <Route path="/admin/announcement" element={<AnnouncementBarPage />} />
+            {/* "Restaurants" is what the admin area calls tenants. */}
+            <Route path="/admin/restaurants" element={<Navigate to="/admin/tenants" replace />} />
+            <Route path="/admin/*" element={<NotFoundPage homePath="/admin" />} />
           </Route>
-
-          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
     </BrowserRouter>

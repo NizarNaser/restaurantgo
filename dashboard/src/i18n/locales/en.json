@@ -19,7 +19,10 @@
     "translations": "Translations",
     "inventory": "Inventory",
     "settings": "Settings",
-    "logout": "Logout"
+    "logout": "Logout",
+    "closeMenu": "Close menu",
+    "openMenu": "Open menu",
+    "language": "Language"
   },
   "login": {
     "welcomeBack": "Welcome Back",
@@ -82,7 +85,7 @@
       "round": "Round",
       "rectangle": "Rectangle",
       "dragHint": "Drag each table to match its real position on the floor. Green = vacant, red = occupied.",
-      "noTablesAddOne": "No tables in this hall yet — add one on the left.",
+      "noTablesAddOne": "No tables in this hall yet — add one with the \"Add table\" form.",
       "createHallToStart": "Create a hall to get started.",
       "createHallFailed": "Could not create hall.",
       "createTableFailed": "Could not create table.",
@@ -285,7 +288,8 @@
     "title": "Halls",
     "subtitle": "Green = vacant, red = occupied. Updates automatically every 15 seconds.",
     "noHallsYet": "No halls have been set up yet.",
-    "noTablesYet": "No tables in this hall yet."
+    "noTablesYet": "No tables in this hall yet.",
+    "setUpHalls": "Set up halls and tables"
   },
   "orders": {
     "title": "Orders",
@@ -334,12 +338,10 @@
   },
   "invoices": {
     "title": "Invoices",
-    "subtitle": "Paid orders — review and print. Only the restaurant owner can delete one.",
+    "subtitle": "Paid orders — review and print. A paid invoice is never deleted: the owner cancels it with a reversal invoice.",
     "noInvoicesYet": "No paid invoices yet.",
     "paidAt": "Paid at",
     "paymentMethod": "Payment",
-    "deleteConfirm": "Permanently delete invoice #{{id}}? This cannot be undone.",
-    "deleteFailed": "Could not delete this invoice.",
     "invoiceNumber": "Invoice #{{id}}",
     "opened": "Opened",
     "paid": "Paid",
@@ -350,7 +352,15 @@
     "serviceCharge": "Service charge ({{rate}}%)",
     "allShifts": "All shifts",
     "shiftOptionOpen": "{{opened}} — {{name}} (open)",
-    "shiftOptionClosed": "{{opened}} — {{name}}"
+    "shiftOptionClosed": "{{opened}} — {{name}}",
+    "reverse": "Cancel with a reversal invoice",
+    "reversePrompt": "Cancel invoice #{{id}} with a reversal (Storno) invoice? Enter the reason — it is kept with both invoices:",
+    "reverseFailed": "Could not reverse this invoice.",
+    "reversalBadge": "Reversal",
+    "reversedBadge": "Reversed",
+    "reversalTitle": "Reversal invoice #{{id}}",
+    "reversesInvoice": "Cancels invoice #{{id}}",
+    "reversedBy": "Cancelled by reversal invoice #{{id}} on {{date}}"
   },
   "shifts": {
     "title": "Shifts",
@@ -531,7 +541,8 @@
     "hide": "Hide",
     "finish": "Finish",
     "start": "Start",
-    "orderNumber": "Order #{{id}}"
+    "orderNumber": "Order #{{id}}",
+    "backToDashboard": "Back to dashboard"
   },
   "qrCodes": {
     "title": "Table QR Codes",
@@ -544,7 +555,11 @@
     "createFailed": "Could not create the QR code.",
     "deleteConfirm": "Delete this QR code? Printed copies will stop working.",
     "noCodesYet": "No table QR codes yet — add one above.",
-    "scansCount": "{{count}} scans"
+    "scansCount": "{{count}} scans",
+    "chooseTable": "Choose a table",
+    "generateFromTables": "Generate codes for all tables",
+    "generatedCount": "Created {{count}} QR codes from your tables.",
+    "allTablesHaveCodes": "Every table already has a QR code."
   },
   "financial": {
     "title": "Financials",
@@ -760,7 +775,7 @@
     "generalInformation": "General Information",
     "restaurantName": "Restaurant Name",
     "menuSlug": "Menu Slug (URL)",
-    "slugCannotChange": "The slug cannot be changed after setup.",
+    "slugCannotChange": "This is the address your customers use; it can't be changed.",
     "editingLanguage": "Editing content in",
     "missingTranslation": "Missing a translation in this language",
     "visitOrContact": "Visit or Contact Us",
@@ -851,7 +866,10 @@
     "deleteRestaurantDesc": "This permanently deactivates your restaurant and anonymizes all staff and customer personal data. Financial records are kept without personal identifiers for accounting compliance. This cannot be undone.",
     "deleteRestaurantConfirmLabel": "Type \"{{slug}}\" to confirm",
     "deleteRestaurantButton": "Delete My Restaurant",
-    "deleteRestaurantFailed": "Could not delete the restaurant."
+    "deleteRestaurantFailed": "Could not delete the restaurant.",
+    "timezoneSearch": "Search a city or region (e.g. Berlin)",
+    "menuLink": "Public menu link",
+    "openMenu": "Open"
   },
   "articles": {
     "title": "Articles",
@@ -917,5 +935,76 @@
     "startFailed": "Could not start translation, please try again.",
     "onlyOneLanguage": "Only one language is enabled — add more in Settings to see translation coverage here.",
     "defaultLanguage": "Default language"
+  },
+  "shiftGate": {
+    "title": "Start a new shift?",
+    "description": "No work shift is currently open. Opening one groups today's sales together for reporting.",
+    "notNow": "Not now",
+    "start": "Start shift"
+  },
+  "reservations": {
+    "title": "Reservations",
+    "subtitle": "Table and event bookings coming in from your restaurant's public page.",
+    "allStatuses": "All statuses",
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "empty": "No reservations yet.",
+    "emptyWithStatus": "No reservations with status \"{{status}}\" yet.",
+    "updateFailed": "Failed to update the reservation.",
+    "columns": {
+      "guest": "Guest",
+      "when": "When",
+      "party": "Party",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "actions": {
+      "confirm": "Confirm",
+      "complete": "Mark completed",
+      "cancel": "Cancel"
+    }
+  },
+  "errorFallback": {
+    "title": "Something went wrong",
+    "body": "The page ran into an unexpected error. Try reloading — if it keeps happening, contact support.",
+    "reload": "Reload page"
+  },
+  "approval": {
+    "verifyFailed": "Could not verify this credential.",
+    "myPassword": "My password",
+    "accessCode": "Access code",
+    "passwordPlaceholder": "Your password",
+    "codePlaceholder": "Owner/manager's access code",
+    "approve": "Approve",
+    "required": "Requires an owner or manager's approval."
+  },
+  "assistant": {
+    "unreachable": "Could not reach the assistant, please try again.",
+    "close": "Close",
+    "placeholder": "Ask a question...",
+    "send": "Send",
+    "toggle": "Toggle assistant"
+  },
+  "newOrder": {
+    "createFailed": "Could not create the order.",
+    "title": "New order for a table",
+    "close": "Close",
+    "scanInstead": "Scan table QR code instead",
+    "branch": "Branch",
+    "tableNumber": "Table number",
+    "addItems": "Add items",
+    "searchItems": "Search menu items...",
+    "noItems": "No items found.",
+    "total": "Total",
+    "customerName": "Customer name (optional)",
+    "phone": "Phone (optional)",
+    "notes": "Notes (optional)",
+    "create": "Create order · {{amount}}",
+    "scanTitle": "Scan the table's QR code",
+    "scanHint": "Point the camera at the QR code printed on the table."
   }
 }

@@ -13,3 +13,6 @@ Schedule::command('articles:publish-scheduled')->everyFiveMinutes()->withoutOver
 
 // Refresh USD exchange rates used by the financial module.
 Schedule::command('exchange-rates:update')->dailyAt('01:00')->withoutOverlapping();
+
+// Drop login tokens past their expiry (see config/sanctum.php).
+Schedule::command('sanctum:prune-expired --hours=24')->daily()->withoutOverlapping();

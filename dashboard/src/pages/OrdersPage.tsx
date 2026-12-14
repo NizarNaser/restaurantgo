@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import { useAuthStore } from '../store/authStore';
 import NewOrderModal from '../components/NewOrderModal';
+import { formatDateTime } from '../lib/datetime';
 
 type Status = 'pending' | 'preparing' | 'ready' | 'completed' | 'cancelled';
 
@@ -22,6 +23,7 @@ interface Order {
   delivery_address_line: string | null;
   delivery_city: string | null;
   table_number: string | null;
+  table?: { table_number: string } | null;
   source: 'customer' | 'staff';
   customer_name: string | null;
   customer_phone: string | null;
@@ -155,7 +157,7 @@ export default function OrdersPage() {
   };
 
   const shiftLabel = (shift: ShiftOption) => {
-    const opened = new Date(shift.opened_at).toLocaleString();
+    const opened = formatDateTime(shift.opened_at);
     const name = shift.opened_by?.name;
     return shift.status === 'open'
       ? t('invoices.shiftOptionOpen', { opened, name: name ?? '—' })
@@ -253,7 +255,7 @@ export default function OrdersPage() {
                         ) : order.type === 'pickup' ? (
                           <><ShoppingBag size={14} className="text-gray-400" />{t('orders.type.pickup')}</>
                         ) : (
-                          <><Utensils size={14} className="text-gray-400" />{order.table_number ? t('orders.tableNumber', { number: order.table_number }) : '—'}</>
+                          <><Utensils size={14} className="text-gray-400" />{(order.table_number ?? order.table?.table_number) ? t('orders.tableNumber', { number: order.table_number ?? order.table?.table_number }) : '—'}</>
                         )}
                         {order.source === 'staff' && (
                           <span className="text-[10px] font-semibold uppercase tracking-wide bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded">{t('orders.staffBadge')}</span>

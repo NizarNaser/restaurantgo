@@ -27,8 +27,7 @@ class TenantController extends Controller
         private readonly AuditService $audit,
         private readonly TenantService $tenantService,
         private readonly StripeService $stripe,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -218,15 +217,15 @@ class TenantController extends Controller
 
         abort_if(! $owner, 404, 'This tenant has no user to impersonate.');
 
-        $token = $owner->createToken('impersonation', $this->getAbilities($owner))->plainTextToken;
+        $token = $owner->issueApiToken('impersonation', $this->getAbilities($owner), config('sanctum.impersonation_token_minutes'));
 
         $this->audit->log('tenant.impersonated', $tenant, [
             'new' => ['impersonated_user_id' => $owner->id, 'impersonated_email' => $owner->email],
         ]);
 
         return response()->json([
-            'token'  => $token,
-            'user'   => $this->userPayload($owner),
+            'token' => $token,
+            'user' => $this->userPayload($owner),
             'tenant' => $owner->tenant?->only('id', 'name', 'subdomain', 'custom_domain', 'status', 'default_locale', 'default_currency'),
         ]);
     }
@@ -234,10 +233,10 @@ class TenantController extends Controller
     public function metrics(): JsonResponse
     {
         return response()->json([
-            'tenants_total'     => Tenant::count(),
-            'tenants_active'    => Tenant::where('status', 'active')->count(),
+            'tenants_total' => Tenant::count(),
+            'tenants_active' => Tenant::where('status', 'active')->count(),
             'tenants_suspended' => Tenant::where('status', 'suspended')->count(),
-            'tenants_on_trial'  => Tenant::where('trial_ends_at', '>', now())->count(),
+            'tenants_on_trial' => Tenant::where('trial_ends_at', '>', now())->count(),
             'subscriptions_active' => Subscription::where('status', Subscription::STATUS_ACTIVE)->count(),
             'mrr' => (float) Subscription::query()
                 ->where('status', Subscription::STATUS_ACTIVE)

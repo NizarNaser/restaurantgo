@@ -68,7 +68,7 @@ export default function StaffPayrollPage() {
         <button type="submit" disabled={generating} className="btn btn-primary"><Plus size={16} className="ml-2" /> إنشاء كشف رواتب</button>
       </form>
 
-      <div className="mt-6 card overflow-hidden">
+      <div className="mt-6 card overflow-x-auto">
         <table className="w-full text-right text-sm">
           <thead className="bg-gray-50 text-gray-500 border-b border-gray-200">
             <tr>

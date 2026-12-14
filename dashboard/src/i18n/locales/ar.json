@@ -19,7 +19,10 @@
     "translations": "الترجمات",
     "inventory": "المستودع",
     "settings": "الإعدادات",
-    "logout": "تسجيل الخروج"
+    "logout": "تسجيل الخروج",
+    "closeMenu": "إغلاق القائمة",
+    "openMenu": "فتح القائمة",
+    "language": "اللغة"
   },
   "login": {
     "welcomeBack": "مرحبًا بعودتك",
@@ -82,7 +85,7 @@
       "round": "دائرية",
       "rectangle": "مستطيلة",
       "dragHint": "اسحب كل طاولة لتطابق موقعها الفعلي في الصالة. أخضر = شاغرة، أحمر = مشغولة.",
-      "noTablesAddOne": "لا توجد طاولات في هذه الصالة بعد — أضف واحدة من اليسار.",
+      "noTablesAddOne": "لا توجد طاولات في هذه الصالة بعد — أضف واحدة من نموذج «إضافة طاولة».",
       "createHallToStart": "أنشئ صالة للبدء.",
       "createHallFailed": "تعذّر إنشاء الصالة.",
       "createTableFailed": "تعذّر إنشاء الطاولة.",
@@ -285,7 +288,8 @@
     "title": "الصالات",
     "subtitle": "أخضر = شاغرة، أحمر = مشغولة. يتحدث تلقائيًا كل 15 ثانية.",
     "noHallsYet": "لم يتم إعداد أي صالة بعد.",
-    "noTablesYet": "لا توجد طاولات في هذه الصالة بعد."
+    "noTablesYet": "لا توجد طاولات في هذه الصالة بعد.",
+    "setUpHalls": "إعداد الصالات والطاولات"
   },
   "orders": {
     "title": "الطلبات",
@@ -334,12 +338,10 @@
   },
   "invoices": {
     "title": "الفواتير",
-    "subtitle": "الطلبات المدفوعة — للمراجعة والطباعة. صاحب المطعم فقط يمكنه حذف فاتورة.",
+    "subtitle": "الطلبات المدفوعة — للمراجعة والطباعة. لا تُحذف الفاتورة المدفوعة أبداً: يلغيها صاحب المطعم بفاتورة عكسية.",
     "noInvoicesYet": "لا توجد فواتير مدفوعة بعد.",
     "paidAt": "وقت الدفع",
     "paymentMethod": "طريقة الدفع",
-    "deleteConfirm": "حذف الفاتورة رقم #{{id}} نهائيًا؟ لا يمكن التراجع عن هذا.",
-    "deleteFailed": "تعذّر حذف هذه الفاتورة.",
     "invoiceNumber": "فاتورة رقم #{{id}}",
     "opened": "فُتحت",
     "paid": "دُفعت",
@@ -350,7 +352,15 @@
     "serviceCharge": "رسم الخدمة ({{rate}}%)",
     "allShifts": "كل الورديات",
     "shiftOptionOpen": "{{opened}} — {{name}} (مفتوحة)",
-    "shiftOptionClosed": "{{opened}} — {{name}}"
+    "shiftOptionClosed": "{{opened}} — {{name}}",
+    "reverse": "إلغاء بفاتورة عكسية",
+    "reversePrompt": "إلغاء الفاتورة رقم #{{id}} بفاتورة عكسية (Storno)؟ اكتب السبب، وسيُحفظ مع الفاتورتين:",
+    "reverseFailed": "تعذّر إلغاء هذه الفاتورة.",
+    "reversalBadge": "فاتورة عكسية",
+    "reversedBadge": "ملغاة",
+    "reversalTitle": "فاتورة عكسية رقم #{{id}}",
+    "reversesInvoice": "تلغي الفاتورة رقم #{{id}}",
+    "reversedBy": "أُلغيت بالفاتورة العكسية رقم #{{id}} بتاريخ {{date}}"
   },
   "shifts": {
     "title": "الورديات",
@@ -531,7 +541,8 @@
     "hide": "إخفاء",
     "finish": "إنهاء",
     "start": "بدء",
-    "orderNumber": "طلب #{{id}}"
+    "orderNumber": "طلب #{{id}}",
+    "backToDashboard": "العودة إلى لوحة التحكم"
   },
   "qrCodes": {
     "title": "رموز QR للطاولات",
@@ -544,7 +555,11 @@
     "createFailed": "تعذّر إنشاء رمز QR.",
     "deleteConfirm": "حذف رمز QR هذا؟ ستتوقف النسخ المطبوعة عن العمل.",
     "noCodesYet": "لا توجد رموز QR للطاولات بعد — أضف واحدًا أعلاه.",
-    "scansCount": "{{count}} مسح"
+    "scansCount": "{{count}} مسح",
+    "chooseTable": "اختر طاولة",
+    "generateFromTables": "إنشاء رموز لكل الطاولات",
+    "generatedCount": "تم إنشاء {{count}} رمز QR من الطاولات.",
+    "allTablesHaveCodes": "كل الطاولات لديها رموز QR بالفعل."
   },
   "financial": {
     "title": "الماليات",
@@ -760,7 +775,7 @@
     "generalInformation": "معلومات عامة",
     "restaurantName": "اسم المطعم",
     "menuSlug": "رابط القائمة (URL)",
-    "slugCannotChange": "لا يمكن تغيير هذا الرابط بعد الإعداد.",
+    "slugCannotChange": "هذا هو العنوان الذي يستخدمه زبائنك، ولا يمكن تغييره.",
     "editingLanguage": "تعديل المحتوى بلغة",
     "missingTranslation": "لا تتوفر ترجمة لهذه اللغة بعد",
     "visitOrContact": "زوروا أو تواصلوا معنا",
@@ -851,7 +866,10 @@
     "deleteRestaurantDesc": "سيؤدي هذا إلى إيقاف مطعمك نهائيًا وإخفاء هوية جميع بيانات الموظفين والعملاء الشخصية. تُحفظ السجلات المالية بدون معرّفات شخصية للامتثال المحاسبي. لا يمكن التراجع عن هذا الإجراء.",
     "deleteRestaurantConfirmLabel": "اكتب \"{{slug}}\" للتأكيد",
     "deleteRestaurantButton": "حذف مطعمي",
-    "deleteRestaurantFailed": "تعذر حذف المطعم."
+    "deleteRestaurantFailed": "تعذر حذف المطعم.",
+    "timezoneSearch": "ابحث عن مدينة أو منطقة (مثل Berlin)",
+    "menuLink": "رابط القائمة العامة",
+    "openMenu": "فتح"
   },
   "articles": {
     "title": "المقالات",
@@ -917,5 +935,76 @@
     "startFailed": "تعذّر بدء الترجمة، حاول مرة أخرى.",
     "onlyOneLanguage": "لغة واحدة فقط مفعّلة — أضف المزيد من الإعدادات لرؤية اكتمال الترجمة هنا.",
     "defaultLanguage": "اللغة الافتراضية"
+  },
+  "shiftGate": {
+    "title": "بدء وردية جديدة؟",
+    "description": "لا توجد وردية عمل مفتوحة حالياً. فتح وردية يجمع مبيعات اليوم معاً في التقارير.",
+    "notNow": "ليس الآن",
+    "start": "بدء الوردية"
+  },
+  "reservations": {
+    "title": "الحجوزات",
+    "subtitle": "حجوزات الطاولات والمناسبات القادمة من صفحة مطعمك العامة.",
+    "allStatuses": "كل الحالات",
+    "status": {
+      "pending": "قيد الانتظار",
+      "confirmed": "مؤكد",
+      "completed": "مكتمل",
+      "cancelled": "ملغى"
+    },
+    "empty": "لا توجد حجوزات بعد.",
+    "emptyWithStatus": "لا توجد حجوزات بحالة «{{status}}» بعد.",
+    "updateFailed": "تعذّر تحديث الحجز.",
+    "columns": {
+      "guest": "الضيف",
+      "when": "الموعد",
+      "party": "عدد الأشخاص",
+      "status": "الحالة",
+      "actions": "إجراءات"
+    },
+    "actions": {
+      "confirm": "تأكيد",
+      "complete": "تعليم كمكتمل",
+      "cancel": "إلغاء"
+    }
+  },
+  "errorFallback": {
+    "title": "حدث خطأ ما",
+    "body": "واجهت الصفحة خطأً غير متوقع. جرّب إعادة تحميلها، وإن تكرر الأمر تواصل مع الدعم.",
+    "reload": "إعادة تحميل الصفحة"
+  },
+  "approval": {
+    "verifyFailed": "تعذّر التحقق من بيانات الاعتماد هذه.",
+    "myPassword": "كلمة مروري",
+    "accessCode": "رمز الوصول",
+    "passwordPlaceholder": "كلمة مرورك",
+    "codePlaceholder": "رمز وصول المالك أو المدير",
+    "approve": "موافقة",
+    "required": "يتطلب موافقة المالك أو المدير."
+  },
+  "assistant": {
+    "unreachable": "تعذّر الوصول إلى المساعد، حاول مرة أخرى.",
+    "close": "إغلاق",
+    "placeholder": "اطرح سؤالاً...",
+    "send": "إرسال",
+    "toggle": "فتح/إغلاق المساعد"
+  },
+  "newOrder": {
+    "createFailed": "تعذّر إنشاء الطلب.",
+    "title": "طلب جديد لطاولة",
+    "close": "إغلاق",
+    "scanInstead": "امسح رمز QR الخاص بالطاولة بدلاً من ذلك",
+    "branch": "الفرع",
+    "tableNumber": "رقم الطاولة",
+    "addItems": "إضافة أصناف",
+    "searchItems": "ابحث في أصناف القائمة...",
+    "noItems": "لا توجد أصناف.",
+    "total": "المجموع",
+    "customerName": "اسم الزبون (اختياري)",
+    "phone": "الهاتف (اختياري)",
+    "notes": "ملاحظات (اختياري)",
+    "create": "إنشاء الطلب · {{amount}}",
+    "scanTitle": "امسح رمز QR الخاص بالطاولة",
+    "scanHint": "وجّه الكاميرا نحو رمز QR المطبوع على الطاولة."
   }
 }

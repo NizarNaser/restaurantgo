@@ -218,7 +218,9 @@
       "ownerName": "Your full name",
       "email": "Email address",
       "password": "Password",
-      "passwordConfirmation": "Confirm password"
+      "passwordConfirmation": "Confirm password",
+      "country": "Country",
+      "currency": "Currency"
     },
     "dashboardLanguage": {
       "label": "Dashboard language"
@@ -241,5 +243,10 @@
   },
   "betaBanner": {
     "message": "🚧 {{appName}} is currently running in beta — some features may still change. Thank you for trying it!"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for doesn't exist or has moved.",
+    "back": "Back to home"
   }
 }
